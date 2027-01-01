@@ -2633,3 +2633,29 @@ const THEMES = {
   "Ella, elle l'a"
 ]
 };
+
+// No strong language, but mostly about sex, drink, drugs or violence. Hidden along with EXPLICIT when someone is under 18.
+const MATURE = new Set([
+"Push It",
+"No Diggity",
+"Gangsta's Paradise",
+"Rapper's Delight",
+"This Is How We Do It",
+"Fight for Your Right",
+"Walk This Way",
+"Ice Ice Baby",
+"One Dance",
+"Hotline Bling",
+"A Bar Song (Tipsy)",
+"Relax",
+"Like a Virgin",
+"Pumped Up Kicks",
+"Semi-Charmed Life",
+"Rehab",
+"Hot to Go!",
+"Despacito",
+"Need You Now",
+"Teenage Dream",
+"Save a Horse (Ride a Cowboy)",
+"Shape of You"
+]);
