@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
-const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,rap:src==='rap',tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
+const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,rap:src==='rap',explicit:EXPLICIT.has(title),tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
 const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null};
 const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
@@ -148,7 +148,7 @@ function deck(){
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map(({s,f},i)=>{const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
     const k=el('div','key',s.rap?'Mostly rapped':tag(f));k.append(el('small','',s.rap?'Any voice works. It’s all about the flow.':how(f)));const a=link(s);a.textContent='Find the karaoke';
-    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),k,a,heart(s));return c}));
+    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
 function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easy wins'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.length||''}`]].map(([id,t])=>{
@@ -161,6 +161,7 @@ function list(){
   $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels for you. Show-off':tab==='orig'?'Nothing fits without a key change':'Too narrow. Sing again, a bit higher and lower';
   $('songs').replaceChildren(...r.slice(0,shown).map(({s,f,e})=>{const li=el('li'),d=el('div');
     d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',s.rap?'Mostly rapped':tag(f)+(f.over?', a stretch':'')),el('small','',s.rap?' · any voice':` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
+    if(s.explicit)d.querySelector('b').append(' ',el('em','x','Explicit'));
     if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,e.level==='boss'?'Boss level for you':'Easy win'));
     if(e.level==='boss'&&e.why)d.append(el('small','why',e.why[0].toUpperCase()+e.why.slice(1)+'.'));li.append(d,link(s),heart(s));return li}));
   $('more').hidden=r.length<=shown;

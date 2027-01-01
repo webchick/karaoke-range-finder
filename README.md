@@ -18,7 +18,7 @@ Then open http://localhost:8000.
 
 | File | What it does |
 |---|---|
-| `songs.js` | The songs, their ranges, genres and "tough for anyone" list. Edit this to add songs. |
+| `songs.js` | The songs, their ranges, genres and "tough for anyone" and explicit lists. Edit this to add songs. |
 | `music.js` | Pitch detection, noise handling, song matching and personal difficulty. |
 | `app.js` | The screens, microphone and playback. |
 | `index.html` | Layout and styles. |
@@ -37,4 +37,4 @@ For a mostly rapped song, use `"rap"` as the last value. Its range isn't checked
 
 ## Song data
 
-Many ranges come from [Singing Carrots](https://singingcarrots.com/), some moved an octave to match how they sound. Ranges marked `about` are estimates, or cases where sources disagree. Genres and the tough list are judgement calls.
+Many ranges come from [Singing Carrots](https://singingcarrots.com/), some moved an octave to match how they sound. Ranges marked `about` are estimates, or cases where sources disagree. Genres and the tough and explicit lists are judgement calls.

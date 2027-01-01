@@ -854,3 +854,11 @@ const GENRES = {
   "Gangnam Style"
 ]
 };
+
+// Strong language or very sexual lyrics in the original version. A judgement call, edit freely.
+const EXPLICIT = new Set([
+"Creep","You Oughta Know","I Write Sins Not Tragedies","Bad Romance","Drivers License","Espresso","Vampire","Please Please Please","Stay","Thank U, Next","7 Rings",
+"Truth Hurts","About Damn Time","Say So","Kiss Me More","Starships","Super Bass","Rockstar","All the Stars","God's Plan","Stan","Without Me","The Real Slim Shady","Lose Yourself",
+"Love the Way You Lie","Doo Wop (That Thing)","Hot in Herre","In Da Club","Empire State of Mind","Gold Digger","Ms. Jackson","Yeah!","Low","Thrift Shop","Jump Around","Shoop",
+"Baby Got Back","Gin and Juice","Drop It Like It's Hot","Juicy","California Love","It Was a Good Day","HUMBLE.","Not Like Us","Bodak Yellow"
+]);
