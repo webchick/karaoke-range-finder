@@ -52,3 +52,5 @@ Every song needs a length in `LENGTHS`, in seconds. Then, if they apply, add it 
 ## Song data
 
 Many ranges come from [Singing Carrots](https://singingcarrots.com/), some moved an octave to match how they sound. Ranges marked `about` are estimates, or cases where sources disagree. Duet and group parts are estimates. Lengths mostly come from Wikipedia. Genres, crowd-pleasers, dead-air warnings and the tough and explicit lists are judgement calls.
+
+Run `./stamp.sh` before each commit. It updates the `?v=` tags in `index.html`, so browsers fetch changed scripts instead of using saved ones.
