@@ -6,6 +6,7 @@ const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const btn=(t,f,go)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(go)b.className='go';b.onclick=f;return b};
+const quiet=(t,f)=>{const b=btn(t,f);b.className='txt';return b};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const say=(t,h)=>{if($('say').textContent!==t)$('say').textContent=t;if(h!=null&&$('hint').textContent!==h)$('hint').textContent=h};
 const v=(k,x)=>root.style.setProperty('--'+k,x);
@@ -65,18 +66,20 @@ async function listen(){
   }catch(e){if(id===run){stop();go(S.step);$('hint').textContent=(e?.name==='NotFoundError'?'No mic found.':'The mic isn’t available here.')+(S.me&&!S.me.crew?' Try opening this page in your browser.':' You can skip the singing, or try opening this page in your browser.')}return}
   const a=mctx,an=a.createAnalyser(),buf=new Float32Array(an.fftSize=8192),T=new Tracker(LO,HI,S.step==='hi'),t0=performance.now();
   a.createMediaStreamSource(mic).connect(an);
-  const which=S.step==='hi'?'high':'low';let offer=null,quiet=0;
+  const up=S.step==='hi';let last=null,hush=0;
   acts(btn('Stop',()=>go(S.step)));
   const tick=()=>{
     if(id!==run)return;
     an.getFloatTimeDomainData(buf);const t=performance.now(),r=T.push(buf,a.sampleRate,t);
     if(r.state==='room'){say('Shh, one sec','Checking how loud it is in here.');v('e',.12)}
     else{
-      const on=r.state==='sing';quiet=on?0:quiet+1;
-      say(`Hold it ${which}!`,quiet>25?'Get right up on the mic, lips almost touching.':'One long “ahhh” until the ring fills.');
-      pose(r.note,on?.95+.15*Math.sin(t/70):.22,r.progress);
+      const on=r.state==='sing';hush=on?0:hush+1;
+      if(r.note==null)say('Start easy',hush>25?'Get right up on the mic, lips almost touching.':'Any comfy note. Hold an “ahhh”.');
+      else if(r.moved<3)say(up?'Now slide up!':'Now slide down!','Nice and slow, like a siren.');
+      else say(r.progress<.3?up?'Keep climbing!':'Keep sinking!':up?'Any higher?':'Any lower?',`Best so far: ${name(r.note)}. Beat it, or let the ring fill.`);
+      pose(r.now??r.note,on?.95+.15*Math.sin(t/70):.22,r.progress);
       if(r.locked){choose(r.note,true,r.noisy);return}
-      if(t-t0>6000&&r.note!=null&&r.note!==offer){offer=r.note;acts(btn(`Close enough, use ${name(r.note)}`,()=>choose(offer,true,true),true),btn('Stop',()=>go(S.step)))}
+      if(r.note!=null&&(r.moved>=3||t-t0>5000)){if(!last)acts(btn(up?'That’s my highest':'That’s my lowest',()=>choose(last.note,true,last.noisy),true),btn('Stop',()=>go(S.step)));last=r}
     }
     setTimeout(tick,40);
   };
@@ -85,11 +88,13 @@ async function listen(){
 
 function choose(m,sung,noisy){
   stop();pick=m;const bad=S.step==='lo'&&m>=S.hi-4,hi=S.step==='hi';
-  say(bad?'Lower, lower!':noisy?'I think I got it':sung?'Nailed it!':'This one?',bad?`That’s ${name(m)} and your high was ${name(S.hi)}. Dig deeper, or redo the high note.`:noisy?`Sounds like ${name(m)}, but it’s loud in here. Tap Hear it to check, or try again somewhere quieter.`:`${name(m)} is your ${hi?'high':'low'} note. Nudge it if it’s off.`);
+  say(bad?'Lower, lower!':noisy?'I think I got it':sung?'Nailed it!':'This one?',bad?`That’s ${name(m)} and your high was ${name(S.hi)}. Dig deeper, or redo the high note.`:noisy?`Sounds like ${name(m)}, but it’s loud in here. Tap Hear it to check, or try again somewhere quieter.`:`${name(m)} is your ${hi?'high':'low'} note.`);
   pose(m,.3,1);
-  const n=d=>()=>choose(Math.min(HI,Math.max(LO,pick+d)));
+  const n=d=>()=>choose(Math.min(HI,Math.max(LO,pick+d))),fix=[btn('Hear it',()=>play(pick)),btn('Lower',n(-1)),btn('Higher',n(1))];
   acts(bad?btn('Sing again',listen,true):btn(hi?'Next, my low note':S.me?.crew?'Join the group':S.me?'Show our duets':'Show me my songs',()=>{if(hi){S.hi=m;S.lo=null;go('lo')}else{S.lo=m;go('done')}},true),
-    btn('Hear it',()=>play(pick)),btn('Lower',n(-1)),btn('Higher',n(1)),bad?btn('Redo high',()=>go('hi')):btn('Sing again',listen));
+    bad?btn('Redo high',()=>go('hi')):btn('Sing again',listen),
+    // Most people just carry on, so the fiddly buttons wait until they're needed.
+    ...(sung&&!noisy&&!bad?[quiet('Not quite right?',function(){this.replaceWith(...fix)})]:fix));
   if(!sung)play(m);
 }
 
@@ -110,7 +115,7 @@ function typeNotes(P){
   a.onchange();acts(done);
 }
 function go(step){
-  stop();
+  stop();for(const d of document.querySelectorAll('dialog[open]'))d.close();
   // The partner borrows the same screens; afterwards the first singer's details come back.
   if(step==='done'&&S.me?.crew){addCrew(S.hi!=null&&S.lo!=null?{hi:S.hi,lo:S.lo}:{})}
   else if(step==='done'&&S.me){S.mate={born:S.born,hi:S.hi,lo:S.lo};Object.assign(S,S.me);S.me=null;S.duo=true}
@@ -121,13 +126,13 @@ function go(step){
   const P=S.me?t=>(S.me.crew||'Partner')+', '+t[0].toLowerCase()+t.slice(1):t=>t;
   [...$('dots').children].forEach((i,n)=>i.classList.toggle('on',n<=(step==='type'?2:['year','hi','lo'].indexOf(step))));
   // Nobody has to sing. Skipping gives songs that suit most voices; in a group it means chorus only.
-  const skip=!S.me?[btn('Skip the singing',skipIt)]:S.me.crew?[btn('Just here for the chorus',()=>{S.hi=S.lo=null;go('done')})]:[];
+  const skip=!S.me?[quiet('Skip the singing',skipIt)]:S.me.crew?[btn('Just here for the chorus',()=>{S.hi=S.lo=null;go('done')})]:[];
   if(nm)askName();
   else if(step==='type')typeNotes(P);
   else if(y){say(P('When were you born?'));acts(btn('That’s me',()=>go('hi'),true),...skip);spin(S.born)}
   else if(d){shown=12;page=0;tab='you';results();scrollTo(0,0)}
-  else if(step==='hi'){say(P('Hit your highest note'),'Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),btn('I know my notes',()=>go('type')),...skip)}
-  else{say(P('Now go low'),'Your lowest comfy note, before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),...skip)}
+  else if(step==='hi'){say(P('How high can you go?'),'Start on an easy note, then slide up like a siren. Stop while it still feels good.');acts(btn('Sing it',listen,true),quiet('I know my notes',()=>go('type')),...skip)}
+  else{say(P('Now go low'),'Start on an easy note and slide down, until just before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),...skip)}
 }
 
 const sg=n=>`${n>0?'+':'−'}${Math.abs(n)}`;
@@ -272,18 +277,22 @@ const startMate=()=>{S.me={born:S.born,hi:S.hi,lo:S.lo,past:S.past};S.hi=S.lo=S.
 function results(){
   const grp=S.group=!!(S.group&&S.crew.length);load=team().map(()=>0);
   const easy=S.hi==null||S.lo==null,duo=S.duo=!!(!grp&&!easy&&S.duo&&S.mate);if(easy&&tab==='orig')tab='you';if(!duo&&!grp&&tab==='parts')tab='you';
-  $('rng').textContent=easy?'Easy picks':`${name(S.lo)}–${name(S.hi)}`;$('rng').classList.toggle('words',easy);$('len').textContent=easy?`Songs that suit most voices, born ${S.born}`:`${((S.hi-S.lo)/12).toFixed(1)} octaves, born ${S.born}`;
+  $('rng').textContent=easy?'Easy picks':`${name(S.lo)}–${name(S.hi)}`;$('rng').classList.toggle('words',easy);$('len').textContent=easy?`Songs that suit most voices, born ${S.born}`:duo?`Born ${S.born}`:`${((S.hi-S.lo)/12).toFixed(1)} octaves, born ${S.born}`;
   guard();$('clean').setAttribute('aria-checked',!!S.clean);$('clean').lastChild.textContent=minors().length?'Hide explicit and grown-up songs':'Hide explicit songs';
   $('redo').replaceChildren(btn(easy?'Sing for my own picks':'Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
   $('mate').hidden=!duo;$('who').textContent=duo?'You':easy?'No singing needed':'Your voice';$('top').firstElementChild.textContent=duo||grp?'Sing these together':'Sing these tonight';
-  $('solo').hidden=grp;$('crew').hidden=$('mix').hidden=!grp;
+  $('crew').hidden=$('mix').hidden=!grp;$('vh').hidden=grp;$('vh').textContent=duo?'Your duet':'Your voice';$('rng').classList.toggle('names',grp);
+  if(grp){const t=team().map(c=>c.name);$('who').textContent='Your group';$('rng').textContent=t.length>1?t.slice(0,-1).join(', ')+' and '+t.at(-1):t[0];$('len').textContent=''}
+  $('pals').hidden=duo||grp;
   const duet=(t,f)=>btn(t,f,true),solo=on=>()=>{S.duo=on;go('done')};
   // Loud rooms swallow low notes, so a very small range is more likely a bad reading than a small voice.
-  const slim=!easy&&!duo&&!grp&&S.hi-S.lo<15;$('tip').hidden=!slim;if(slim)$('tip').textContent='That’s a small range. Loud rooms can hide your low notes, so try “Sing again” with the mic up close.';
-  if(duo){const m=S.mate;$('mrng').textContent=`${name(m.lo)}–${name(m.hi)}`;$('mlen').textContent=`${((m.hi-m.lo)/12).toFixed(1)} octaves, born ${m.born}`;
+  const slim=!easy&&!duo&&!grp&&S.hi-S.lo<15;$('tip').hidden=!slim;
+  if(duo){const m=S.mate;$('mrng').textContent=`${name(m.lo)}–${name(m.hi)}`;$('mlen').textContent=`Born ${m.born}`;
     $('redo').replaceChildren(btn('Back to solo',solo(false)),btn('New partner',startMate))}
   else if(grp)crewPanel();
-  else $('redo').prepend(...(easy?[]:[S.mate?duet('Back to duet',solo(true)):duet('Sing a duet',startMate)]),duet(S.crew.length?'Back to group':'Start a group',startGroup));
+  const mode=(t,d,f)=>{const b=btn(t,f);b.append(el('small','',d));return b};
+  $('join').replaceChildren(...(easy?[]:[S.mate?mode('Back to duet','Pick up where you two left off.',solo(true)):mode('Sing a duet','Two voices, one song, one key.',startMate)]),
+    mode(S.crew.length?'Back to group':'Start a group','Up to six of you. Everyone gets a part.',startGroup));
   // A noisy room can shrink a range, so offer the earlier one back. Swapping keeps both.
   const p=S.past;if(!duo&&!grp&&p&&(easy||p.lo<=S.lo-3||p.hi>=S.hi+3))$('redo').append(' ',btn(`Use earlier ${name(p.lo)}–${name(p.hi)}`,()=>{S.past=easy?null:{hi:S.hi,lo:S.lo};S.hi=p.hi;S.lo=p.lo;go('done')}));
   const db=DB.filter(s=>!hidden(s));
@@ -363,6 +372,7 @@ function kidMix(pool,all){
 }
 function deck(){
   const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=kidMix(mixUp(thinRap(easy.length?easy:g)),g),picks=pool.slice(page*8,page*8+8);
+  const n=S.genres.length+!!S.theme+!!S.lang;$('vibe').textContent=n?`Filters: ${n}`:'Filters';$('vibe').classList.toggle('on',n>0);const c=inGenre().length;$('seen').textContent=`Show ${c} ${c===1?'song':'songs'}`;
   $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map((o,i)=>{const {s,f}=o;const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
@@ -392,6 +402,11 @@ function list(){
   const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
   $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.filter(s=>!s.rap).length} sung songs’ ranges come from `,a,'. “About” means less certain, so try the chorus first.'+(S.duo||S.group?' Who sings what is estimated too.':''));
 }
+// Everything that isn't a song lives in a sheet that slides up.
+const sheets=['dvoice','dvibe','dpals'].map($);
+for(const [b,d] of [['edit','dvoice'],['vibe','dvibe'],['pals','dpals']])$(b).onclick=()=>$(d).showModal();
+for(const d of sheets)d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)d.close()}};
+$('tip').onclick=()=>go('hi');
 $('clean').onclick=()=>{S.clean=!S.clean;S.auto=false;shown=12;page=0;save();results()};
 $('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
 

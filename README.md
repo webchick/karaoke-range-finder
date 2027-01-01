@@ -1,6 +1,6 @@
 # Karaoke range finder
 
-Enter your birth year, sing your highest and lowest comfortable notes, and get karaoke songs you probably know that fit your voice, with key-change advice. It's built to work in a noisy karaoke bar.
+Enter your birth year, slide your voice up and then down to find your highest and lowest comfortable notes, and get karaoke songs you probably know that fit your voice, with key-change advice. It's built to work in a noisy karaoke bar.
 
 It's a static site: no build step, no server and no accounts. Audio is analysed in the browser and never recorded or uploaded. Your range, setlist and your group's names are saved only in your own browser.
 

@@ -87,6 +87,17 @@ li em.star{background:#ff8a3c;color:var(--ink)}
 li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-height:1.3;margin-top:2px}
 #clean{display:flex;align-items:center;gap:12px;background:none;padding:0;margin-top:10px}#clean i{width:52px;height:32px;border-radius:99px;background:#0004;padding:4px;transition:background .15s}#clean i::before{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#clean[aria-checked=true] i{background:var(--sun)}#clean[aria-checked=true] i::before{transform:translateX(20px);background:var(--ink)}
 #more{display:block;margin:18px auto}#src{font-size:14px}#src a{color:inherit}
+#me{flex-wrap:nowrap!important}#me #rng:not(.names,.words),#me #mrng{white-space:nowrap;font-size:clamp(36px,11.4vw,76px)}#me:has(#mate:not([hidden])) .big{font-size:clamp(22px,6.6vw,48px)!important}#me{gap:4px 16px!important}#me>div{min-width:0}#edit{min-height:44px;padding:0 18px;flex:none}#me #rng.names{font-size:clamp(26px,7.4vw,48px)!important;line-height:1.1!important;overflow-wrap:anywhere}
+#tip{display:block;text-align:left;font-weight:500;line-height:1.35;padding:10px 18px;border-radius:18px;margin-top:10px}#tip u{font-weight:800}
+#top{margin-block:16px 12px!important}
+#do{display:flex;gap:8px;margin-top:12px}#do button{flex:1 1 auto;padding:0 12px;min-height:52px}#do #reroll,#do .on{background:#fff;color:var(--ink)}
+#acts .txt{background:none;padding:0 14px;min-height:44px}
+dialog{border:0;color:#fff;background:#a50d26;width:min(560px,100%);max-width:none;max-height:88dvh;margin:auto auto 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:up .25s ease-out}
+dialog::backdrop{background:#2b0614b3}dialog h2{margin:0 0 14px}dialog form .go,dialog form button{width:100%;margin-top:18px}dialog #genres{flex-wrap:wrap;overflow:visible}dialog #favs{max-width:none}
+@keyframes up{from{transform:translateY(60px);opacity:0}}html:has(dialog[open]){overflow:hidden}
+#join{display:grid;gap:10px}#join button{text-align:left;padding:12px 22px;border-radius:22px;line-height:1.3}#join small{display:block;font-weight:500;font-size:15px}
+@media(min-width:700px){dialog{margin:auto;border-radius:30px}#do button{flex:0 0 auto;padding:0 26px}}
+@media(prefers-reduced-motion:reduce){dialog{animation:none}}
 @media(max-height:700px){#face{min-height:180px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
@@ -112,17 +123,20 @@ li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-hei
  <div id="acts"></div>
 </main>
 <section id="done" hidden>
- <div id="me"><div id="solo"><p id="who">Your voice</p><div class="big" id="rng"></div><p id="len"></p><p id="tip" hidden></p></div><div id="mate" hidden><p>Partner</p><div class="big" id="mrng"></div><p id="mlen"></p></div><div id="crew" hidden></div><div id="redo"></div></div>
- <div id="favs"></div>
- <h2 id="gh">What’s your vibe?</h2><div id="genres" role="group" aria-labelledby="gh"></div>
- <div id="pick"><select id="theme" aria-label="Theme"></select><select id="lang" aria-label="Language"></select><button id="spin">Surprise me</button></div>
- <button id="clean" role="switch" aria-checked="false"><i></i>Hide explicit songs</button>
- <div id="top"><h2>Sing these tonight</h2><button id="mix" hidden>Shuffle parts</button><button id="reroll">More picks</button></div><div id="deck" tabindex="0" aria-label="Top picks"></div>
+ <div id="me"><div id="solo"><p id="who">Your voice</p><div class="big" id="rng"></div><p id="len"></p></div><div id="mate" hidden><p>Partner</p><div class="big" id="mrng"></div><p id="mlen"></p></div><button id="edit">Edit</button></div>
+ <button id="tip" hidden>Sounds small for you? Loud rooms hide low notes. <u>Sing again</u></button>
+ <div id="top"><h2>Sing these tonight</h2><button id="mix" hidden>Shuffle parts</button></div><div id="deck" tabindex="0" aria-label="Top picks"></div>
+ <div id="do"><button id="reroll">More picks</button><button id="vibe">Filters</button><button id="pals">Sing together</button></div>
  <h2 id="count"></h2><div id="chips"></div>
  <input id="q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists">
  <ul id="songs"></ul><button id="more">Show more</button>
  <p id="src"></p>
 </section>
+<dialog id="dvoice" aria-label="Edit"><div id="crew" hidden></div><h2 id="vh">Your voice</h2><div id="redo"></div><div id="favs"></div><form method="dialog"><button class="go">Done</button></form></dialog>
+<dialog id="dvibe" aria-labelledby="gh"><h2 id="gh">What’s your vibe?</h2><div id="genres" role="group" aria-labelledby="gh"></div>
+ <div id="pick"><select id="theme" aria-label="Theme"></select><select id="lang" aria-label="Language"></select><button id="spin">Surprise me</button></div>
+ <button id="clean" role="switch" aria-checked="false"><i></i>Hide explicit songs</button><form method="dialog"><button class="go" id="seen">Show songs</button></form></dialog>
+<dialog id="dpals" aria-labelledby="ph"><h2 id="ph">Sing together</h2><div id="join"></div><form method="dialog"><button>Not now</button></form></dialog>
 <script src="songs.js"></script>
 <script src="music.js"></script>
 <script src="app.js"></script>

@@ -34,10 +34,10 @@ function pitchLoud(buf,rate,cut=60){
   }
   return {rms,unclear:1,midi:null};
 }
-// Listens to the room first, then lets frames louder than the room vote for a note.
-// Gaps and stray notes cost a little progress rather than restarting the hold.
+// Listens to the room first, then follows a slide from any easy note to the highest (or lowest) one.
+// A note counts once it's been held for a moment. The ring fills while nothing beats the best so far.
 class Tracker{
-  constructor(lo,hi,high){Object.assign(this,{lo,hi,cut:high?190:60,room:[],votes:[],t0:null,floor:0})}
+  constructor(lo,hi,high){Object.assign(this,{lo,hi,high,cut:high?190:60,room:[],votes:[],t0:null,floor:0,start:null,best:null,noisy:false,since:0})}
   push(buf,rate,t){
     this.t0??=t;const f=pitchLoud(buf,rate,this.cut),age=t-this.t0;
     if(age<900){this.room.push(f.rms);return{state:'room',progress:0}}
@@ -45,13 +45,20 @@ class Tracker{
     // A very clear pitch also counts, in case they were already singing during the room check.
     const loud=f.rms>this.floor*1.35||(f.unclear<.1&&f.rms>this.floor*.7),good=loud&&f.midi!=null&&f.unclear<.5&&f.midi>this.lo-.5&&f.midi<this.hi+.5;
     if(good)this.votes.push({t,m:f.midi,w:1-f.unclear});
-    this.votes=this.votes.filter(v=>t-v.t<2600);
-    let top=0,mid=null,all=0;
-    for(const v of this.votes){all+=v.w;let s=0,c=0;for(const u of this.votes)if(Math.abs(u.m-v.m)<.7){s+=u.w;c+=u.w*u.m}if(s>top){top=s;mid=c/s}}
-    const share=all?top/all:0,progress=Math.min(1,top/15)*Math.min(1,share/.55);
-    const note=mid==null?null:Math.round(mid);
-    const near=this.votes.filter(v=>Math.abs(v.m-mid)<.7),noisy=near.length>0&&near.reduce((s,v)=>s+1-v.w,0)/near.length>.2;
-    return {noisy,state:loud?'sing':'quiet',progress,note,locked:progress>=1&&this.votes.length>=18};
+    this.votes=this.votes.filter(v=>t-v.t<1500);
+    const up=this.high?1:-1,near=this.votes.filter(v=>Math.abs(v.m-f.midi)<.8);
+    if(good){
+      const held=near.reduce((s,v)=>s+v.w,0),mid=near.reduce((s,v)=>s+v.w*v.m,0)/held,span=t-near[0].t;
+      // Slides pass through the notes in between. A leap with nothing between is often a misheard octave or
+      // someone else, so it has to last longer.
+      const gain=this.best==null?0:up*(mid-this.best),path=this.votes.map(v=>up*(v.m-this.best)).filter(d=>d>-1&&d<gain).sort((a,b)=>a-b);
+      const leap=gain>4&&[0,...path,gain].some((d,i,l)=>i&&d-l[i-1]>2.5),need=leap?[12,700]:this.best==null?[8,400]:[6,300];
+      if(held>=need[0]*.65&&near.length>=need[0]&&span>=need[1]&&(this.best==null||gain>.5)){
+        this.start??=mid;this.best=mid;this.since=t;this.noisy=near.reduce((s,v)=>s+1-v.w,0)/near.length>.2}
+    }
+    const moved=this.best==null?0:Math.abs(this.best-this.start),wait=moved>=3?3200:7000;
+    const progress=this.best==null?0:Math.min(1,(t-this.since)/wait);
+    return {noisy:this.noisy,state:loud?'sing':'quiet',progress,moved,now:good&&near.length>2?Math.round(f.midi):null,note:this.best==null?null:Math.round(this.best),locked:progress>=1};
   }
 }
 
