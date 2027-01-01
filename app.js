@@ -278,6 +278,8 @@ function results(){
   $('mate').hidden=!duo;$('who').textContent=duo?'You':easy?'No singing needed':'Your voice';$('top').firstElementChild.textContent=duo||grp?'Sing these together':'Sing these tonight';
   $('solo').hidden=grp;$('crew').hidden=$('mix').hidden=!grp;
   const duet=(t,f)=>btn(t,f,true),solo=on=>()=>{S.duo=on;go('done')};
+  // Loud rooms swallow low notes, so a very small range is more likely a bad reading than a small voice.
+  const slim=!easy&&!duo&&!grp&&S.hi-S.lo<15;$('tip').hidden=!slim;if(slim)$('tip').textContent='That’s a small range. Loud rooms can hide your low notes, so try “Sing again” with the mic up close.';
   if(duo){const m=S.mate;$('mrng').textContent=`${name(m.lo)}–${name(m.hi)}`;$('mlen').textContent=`${((m.hi-m.lo)/12).toFixed(1)} octaves, born ${m.born}`;
     $('redo').replaceChildren(btn('Back to solo',solo(false)),btn('New partner',startMate))}
   else if(grp)crewPanel();
@@ -342,6 +344,15 @@ function mixUp(r){
     const i=left.findIndex(x=>n(y=>y.s.artist===x.s.artist)<2&&(!x.like||n(y=>y.like.by===x.like.by)<3));out.push(...left.splice(Math.max(0,i),1))}
   return out;
 }
+// Rap fits every voice, so with a small range it would crowd out everything else. Keep it to one song in eight,
+// unless they picked hip-hop or named a rap song as a favourite.
+const raps=s=>s.rap||s.genres.includes('Hip-hop')&&!s.genres.some(g=>['Pop','Soul and R&B'].includes(g));
+function thinRap(r){
+  if(S.genres.includes('Hip-hop')||people().some(c=>loved(c.favs).some(raps)))return r;
+  const rap=r.filter(x=>raps(x.s)),rest=r.filter(x=>!raps(x.s)),out=[];let gap=7;const at=new Map(r.map((x,i)=>[x,i]));
+  while(rap.length||rest.length){const go=rap.length&&(!rest.length||gap>=7&&at.get(rap[0])<at.get(rest[0]));out.push((go?rap:rest).shift());gap=go?0:gap+1}
+  return out;
+}
 // Mostly kids singing? Then every page of 8 posters gets three kid anthems, unless they've picked something else.
 const young=()=>{const p=people();return p.filter(c=>now-c.born<=15).length*2>=p.length};
 function kidMix(pool,all){
@@ -351,7 +362,7 @@ function kidMix(pool,all){
   return out;
 }
 function deck(){
-  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=kidMix(mixUp(easy.length?easy:g),g),picks=pool.slice(page*8,page*8+8);
+  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=kidMix(mixUp(thinRap(easy.length?easy:g)),g),picks=pool.slice(page*8,page*8+8);
   $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map((o,i)=>{const {s,f}=o;const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
@@ -366,6 +377,7 @@ function list(){
   const q=norm($('q').value);let r=tab==='set'?fits.slice():inGenre();
   if(tab==='orig')r=r.filter(x=>!x.f.shift&&!x.f.over);if(tab==='set')r=r.filter(x=>S.saved.includes(x.s.id));
   if(tab==='crowd'||tab==='star')r=r.filter(x=>tab==='crowd'?x.s.crowd:x.s.call);if(tab==='parts')r=r.filter(x=>S.group?x.f.parts?.length:x.s.parts);if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
+  if(tab!=='old'&&tab!=='set')r=thinRap(r);
   r=r.filter(x=>norm(x.s.title+' '+x.s.artist).includes(q));
   $('count').textContent=r.length?`${r.length} ${S.lang&&tab!=='set'?S.lang+' ':''}${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':(r.length===1?'song':'songs')+(fits[0].f.easy?S.group?' for':'':r.length===1?' fits':' fit')}${tab==='set'?'':S.group?' your group':S.duo?' you both':''}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='crowd'||tab==='star'?'No crowd songs fit yet':tab==='parts'?S.group?'No split songs fit your group':'No real duets fit you both':tab==='set'?'Tap a heart to start your setlist':tab==='boss'?S.group?'No boss levels for this lot. Show-offs':'No boss levels here':tab==='orig'?'Nothing fits without a key change':S.group?'Nothing fits. Add another singer':S.duo?'Nothing fits you both. Try a new partner':'Too narrow. Sing again, a bit higher and lower';
   $('songs').replaceChildren(...r.slice(0,shown).map(o=>{const {s,f,e}=o;const li=el('li'),d=el('div');

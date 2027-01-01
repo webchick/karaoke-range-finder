@@ -465,7 +465,9 @@ const SONGS = [
 ["What It Sounds Like","HUNTR/X",2025,"C#4","B5",1,"sc"],
 ["Your Idol","Saja Boys",2025,"B2","E5",1,"about"],
 ["Popular","Kristin Chenoweth",2003,"A3","C5",2,"sc"],
-["Defying Gravity","Idina Menzel & Kristin Chenoweth",2003,"G#3","F5",2,"sc"]
+["Defying Gravity","Idina Menzel & Kristin Chenoweth",2003,"G#3","F5",2,"sc"],
+["Cha Cha Slide","DJ Casper",2000,"C3","C4",2,"rap"],
+["Cotton Eye Joe","Rednex",1994,"D4","E5",2,"sc"]
 ];
 
 // Demanding for anyone, even when the notes fit: big belts, long held notes, fast runs or falsetto. A judgement call, edit freely.
@@ -551,6 +553,8 @@ const TOUGH = new Set([
 // Genres. A song can be in more than one.
 const GENRES = {
 "Kids and family": [
+  "Cha Cha Slide",
+  "Cotton Eye Joe",
   "What Was I Made For?",
   "What It Sounds Like",
   "Popular",
@@ -999,6 +1003,7 @@ const GENRES = {
   "Stick Season"
 ],
 "Country": [
+  "Cotton Eye Joe",
   "Evidências",
   "Meant to Be",
   "Need You Now",
@@ -1080,6 +1085,8 @@ const GENRES = {
   "Thank U, Next"
 ],
 "Disco and dance": [
+  "Cha Cha Slide",
+  "Cotton Eye Joe",
   "Abracadabra",
   "Houdini",
   "Dance the Night",
@@ -1196,6 +1203,7 @@ const GENRES = {
   "Push It"
 ],
 "Hip-hop": [
+  "Cha Cha Slide",
   "Rock Me Amadeus",
   "Dilemma",
   "Hey Ya!",
@@ -1478,6 +1486,8 @@ const DUETS = {
 // The karaoke test. A crowd-pleaser is in PARTY, runs under about 4 minutes (4:15 at most, so Livin' on a Prayer survives) and isn't in DRAG.
 // Length in seconds, mostly the first one on the song's Wikipedia page. Karaoke versions can differ.
 const LENGTHS = {
+  "Cha Cha Slide": 222,
+  "Cotton Eye Joe": 194,
   "Ordinary": 186,
   "That's So True": 166,
   "I Love You, I'm Sorry": 157,
@@ -1943,6 +1953,8 @@ const LENGTHS = {
 };
 // Upbeat, fun, and the room sings along. A judgement call, edit freely.
 const PARTY = new Set([
+  "Cha Cha Slide",
+  "Cotton Eye Joe",
   "That's So True",
   "Too Sweet",
   "Dance the Night",
@@ -2174,6 +2186,8 @@ const PARTY = new Set([
 ]);
 // The crowd answers back, and what they shout.
 const CALL = {
+  "Cha Cha Slide": "Everybody clap your hands!",
+  "Cotton Eye Joe": "Where did you come from?",
   "Abracadabra": "Abracadabra!",
   "What Makes You Beautiful": "Na na na na na na!",
   "We Are Never Ever Getting Back Together": "Like, ever!",
@@ -2294,6 +2308,8 @@ const CALL = {
 };
 // Dead air on stage: long breaks or outros, or very repetitive.
 const DRAG = {
+  "Cha Cha Slide": "mostly calling out dance moves",
+  "Cotton Eye Joe": "very repetitive",
 "Ella, elle l'a": "long outro",
 "When Doves Cry": "long outro",
 "Let's Go Crazy": "spoken intro and a long guitar solo",
@@ -2814,7 +2830,9 @@ const MATURE = new Set([
 // Songs that make a room full of kids go wild, best first. Under-16s get three on every page of picks.
 const ANTHEMS = [
 "Baby Shark",
+"Cha Cha Slide",
 "We Don't Talk About Bruno",
+"Cotton Eye Joe",
 "Golden",
 "Let It Go",
 "Who Let the Dogs Out",
