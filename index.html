@@ -99,6 +99,7 @@ li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-hei
 #from{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin:0;background:none;cursor:pointer;touch-action:pan-y}
 #from::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#0004 var(--at,0%),#fff var(--at,0%))}#from::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,#0004 var(--at,0%),#fff var(--at,0%))}
 #from::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-12px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}#from::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}
+#means{margin-block:8px 0;line-height:1.35}
 #acts .txt{background:none;padding:0 14px;min-height:44px}
 dialog{border:0;color:#fff;background:#a50d26;width:min(560px,100%);max-width:none;max-height:88dvh;margin:auto auto 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;overflow-y:auto;overscroll-behavior:contain;animation:up .25s ease-out}
 dialog::backdrop{background:#2b0614b3}dialog h2{margin:0 0 14px}dialog form .go,dialog form button{width:100%;margin-top:18px}dialog #genres{flex-wrap:wrap;overflow:visible}dialog #favs{max-width:none}
@@ -135,7 +136,7 @@ dialog::backdrop{background:#2b0614b3}dialog h2{margin:0 0 14px}dialog form .go,
  <button id="tip" hidden>Sounds small for you? Loud rooms hide low notes. <u>Sing again</u></button>
  <div id="top"><h2>Sing these tonight</h2><button id="mix" hidden>Shuffle parts</button></div><div id="deck" tabindex="0" aria-label="Top picks"></div>
  <div id="do"><button id="reroll">More picks</button><button id="vibe">Filters</button><button id="pals">Sing together</button></div>
- <h2 id="count"></h2><div id="chips"></div>
+ <h2 id="count"></h2><div id="chips"></div><p id="means" aria-live="polite"></p>
  <div id="when" hidden><label for="from" id="fromy"></label><input id="from" type="range" step="1"></div>
  <input id="q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists">
  <ul id="songs"></ul><button id="more">Show more</button>
@@ -149,5 +150,5 @@ dialog::backdrop{background:#2b0614b3}dialog h2{margin:0 0 14px}dialog form .go,
 <dialog id="dpals" aria-labelledby="ph"><h2 id="ph">Sing together</h2><div id="join"></div><form method="dialog"><button>Not now</button></form></dialog>
 <script src="songs.js?v=efa110a9"></script>
 <script src="music.js?v=c9c28c08"></script>
-<script src="app.js?v=41b17814"></script>
+<script src="app.js?v=3b96ad31"></script>
 </body></html>

@@ -409,7 +409,14 @@ function deck(){
     c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year} · ${mins(s)}`),...(S.duo&&!S.group&&s.parts?[el('span','x duo','Real duet')]:[]),...(s.call?[el('span','x','★ Crowd joins in')]:[]),...(young()&&ANTHEMS.includes(s.title)?[el('span','x','Kids go wild')]:[]),...(s.lang?[el('span','x',`In ${s.lang}`)]:[]),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,nope(s),heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
-function chips(){$('chips').replaceChildren(...[['you',S.group?'For your group':S.duo?'For you two':'For you'],...(S.group?[['parts','Split into parts']]:S.duo?[['parts','Real duets']]:[]),['crowd','Crowd-pleasers'],...(fits[0]?.f.easy?[]:[['orig','Original key']]),...(S.group?[]:[['easy','Easy wins']]),['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>{const x=DB.find(s=>s.id===i);return x&&!hidden(x)}).length||''}`]].map(([id,t])=>{
+// One plain line on what the chosen pill means.
+function about(){
+  const g=S.group,d=S.duo,e=fits[0]?.f.easy;
+  return {you:g?'The best matches for your whole group.':d?'The best matches for both of you.':e?'Well-known songs for your birth year.':'The best matches for your voice and birth year.',
+    parts:g?'Songs with a different part for each singer.':'Written for two singers.',crowd:'Songs the whole room loves. ★ means the crowd has a part.',orig:'No key changes. Just press play and sing.',
+    easy:e?'Easy notes for most people.':d?'Comfy notes for you both, no big belting.':'Comfy notes, no big belting.',boss:'Big notes or fast words. Good luck!',old:'Oldest first. Slide to choose where to start.',set:'The songs you’ve hearted.'}[tab]||'';
+}
+function chips(){$('means').textContent=about();$('chips').replaceChildren(...[['you',S.group?'For your group':S.duo?'For you two':'For you'],...(S.group?[['parts','Split into parts']]:S.duo?[['parts','Real duets']]:[]),['crowd','Crowd-pleasers'],...(fits[0]?.f.easy?[]:[['orig','Original key']]),...(S.group?[]:[['easy','Easy wins']]),['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>{const x=DB.find(s=>s.id===i);return x&&!hidden(x)}).length||''}`]].map(([id,t])=>{
   const b=btn(t.trim(),()=>{tab=id;shown=12;chips();list()});if(id===tab)b.className='on';b.setAttribute('aria-pressed',id===tab);return b}))}
 // By year starts around their teens rather than a century ago. Searching looks at every year.
 let from=null,fromBorn=null;
