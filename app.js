@@ -141,7 +141,9 @@ const label=f=>f.easy?f.ease>=.5?'Easy for most people':f.ease>=.15?'Fine for mo
 const how=f=>[f.k?`Press key-${f.k<0?'down':'up'} ${Math.abs(f.k)===1?'once':Math.abs(f.k)===2?'twice':Math.abs(f.k)+' times'}.`:'',f.oct?`Sing it an octave ${f.oct<0?'lower':'higher'}.`:'',f.over?'One note is a stretch.':''].filter(Boolean).join(' ')||'Fits you as is. Just sing.';
 // Duet instructions: who takes which part, or how to sing it together.
 const ROLE=(f,who)=>`${who}: ${f.part?f.part+(f.rap?'’s rap':'’s part'):'sing it'}${f.oct?`${f.part?',':''} an octave ${f.oct<0?'lower':'higher'}`:f.part?'':' as written'}${f.over?' (a stretch)':''}.`;
-const both=(s,f)=>s.rap?'Trade verses. Any voices work.':!f.a.part&&!f.a.oct&&!f.b.oct&&!f.over?'Sing it together as written.':ROLE(f.a,'You')+' '+ROLE(f.b,'Partner');
+// Not written as a duet, but both voices can sing the whole thing at once.
+const together=f=>['Sing it together.',...[[f.a,'You'],[f.b,'Partner']].filter(([x])=>x.oct||x.over).map(([x,w])=>`${w}: ${[x.oct?`an octave ${x.oct<0?'lower':'higher'}`:'',x.over?'a stretch':''].filter(Boolean).join(', ')}.`)].join(' ');
+const both=(s,f)=>s.rap?'Trade verses. Any voices work.':!f.a.part?together(f):ROLE(f.a,'You')+' '+ROLE(f.b,'Partner');
 const press=f=>f.k?how({k:f.k})+' ':'';
 const link=s=>{const a=el('a','','Find it');a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(`${s.title} ${s.artist} karaoke`);a.setAttribute('aria-label',`Find ${s.title} karaoke on YouTube`);return a};
 // Nope: the opposite of a heart. Hides one song, or a whole genre apart from songs they've hearted or named as favourites.
@@ -380,6 +382,8 @@ function mixUp(r){
 // Rap fits every voice, so with a small range it would crowd out everything else. Keep it to one song in eight,
 // unless they picked hip-hop or named a rap song as a favourite.
 const raps=s=>s.rap||s.genres.includes('Hip-hop')&&!s.genres.some(g=>['Pop','Soul and R&B'].includes(g));
+// In a duet, songs written for two come before songs you'd just sing at the same time.
+const duetsFirst=r=>S.duo&&!S.group?[...r.filter(x=>x.s.parts),...r.filter(x=>!x.s.parts)]:r;
 function thinRap(r){
   if(S.genres.includes('Hip-hop')||people().some(c=>loved(c.favs).some(raps)))return r;
   const rap=r.filter(x=>raps(x.s)),rest=r.filter(x=>!raps(x.s)),out=[];let gap=7;const at=new Map(r.map((x,i)=>[x,i]));
@@ -395,14 +399,14 @@ function kidMix(pool,all){
   return out;
 }
 function deck(){
-  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=kidMix(mixUp(thinRap(easy.length?easy:g)),g),picks=pool.slice(page*8,page*8+8);
+  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=kidMix(duetsFirst(mixUp(thinRap(easy.length?easy:g))),g),picks=pool.slice(page*8,page*8+8);
   const n=S.genres.length+!!S.theme+!!S.lang;$('vibe').textContent=n?`Filters: ${n}`:'Filters';$('vibe').classList.toggle('on',n>0);const c=inGenre().length;$('seen').textContent=`Show ${c} ${c===1?'song':'songs'}`;
   $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map((o,i)=>{const {s,f}=o;const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
     const k=el('div','key',s.rap?'Mostly rapped':label(f));if(f.group)k.append(...(f.k?[el('small','',press(f))]:[]),...jobLines(o));else k.append(el('small','',f.a?press(f)+both(s,f):s.rap?'Any voice works. It’s all about the flow.':f.easy?'Start on any note that feels good.':how(f)));
     if(s.call)k.append(el('small','',`Crowd: ${s.call}`));if(s.drag&&!(s.drag==='very repetitive'&&young()&&ANTHEMS.includes(s.title)))k.append(el('small','',`Heads up: ${s.drag}.`));if(o.fans?.length)k.append(el('small','',fanTag(o.fans)+'.'));else if(o.like?.best>=.5)k.append(el('small','',because(o.like)));const a=link(s);a.textContent='Find the karaoke';
-    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year} · ${mins(s)}`),...(s.call?[el('span','x','★ Crowd joins in')]:[]),...(young()&&ANTHEMS.includes(s.title)?[el('span','x','Kids go wild')]:[]),...(s.lang?[el('span','x',`In ${s.lang}`)]:[]),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,nope(s),heart(s));return c}));
+    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year} · ${mins(s)}`),...(S.duo&&!S.group&&s.parts?[el('span','x duo','Real duet')]:[]),...(s.call?[el('span','x','★ Crowd joins in')]:[]),...(young()&&ANTHEMS.includes(s.title)?[el('span','x','Kids go wild')]:[]),...(s.lang?[el('span','x',`In ${s.lang}`)]:[]),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,nope(s),heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
 function chips(){$('chips').replaceChildren(...[['you',S.group?'For your group':S.duo?'For you two':'For you'],...(S.group?[['parts','Split into parts']]:S.duo?[['parts','Real duets']]:[]),['crowd','Crowd-pleasers'],...(fits[0]?.f.easy?[]:[['orig','Original key']]),...(S.group?[]:[['easy','Easy wins']]),['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>{const x=DB.find(s=>s.id===i);return x&&!hidden(x)}).length||''}`]].map(([id,t])=>{
@@ -422,7 +426,7 @@ function list(){
   if(tab==='orig')r=r.filter(x=>!x.f.shift&&!x.f.over);if(tab==='set')r=r.filter(x=>S.saved.includes(x.s.id));
   // One list: songs rooms love, plus any where the crowd has a part. Those carry the star.
   if(tab==='crowd')r=r.filter(x=>x.s.crowd||x.s.call);if(tab==='parts')r=r.filter(x=>S.group?x.f.parts?.length:x.s.parts);if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r=byYear(r,q);else $('when').hidden=true;
-  if(tab!=='old'&&tab!=='set')r=thinRap(r);
+  if(tab!=='old'&&tab!=='set')r=duetsFirst(thinRap(r));
   r=r.filter(x=>norm(x.s.title+' '+x.s.artist).includes(q));
   $('count').textContent=r.length?`${r.length} ${S.lang&&tab!=='set'?S.lang+' ':''}${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':(r.length===1?'song':'songs')+(fits[0].f.easy?S.group?' for':'':r.length===1?' fits':' fit')}${tab==='set'?'':S.group?' your group':S.duo?' you both':''}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='crowd'||tab==='star'?'No crowd songs fit yet':tab==='parts'?S.group?'No split songs fit your group':'No real duets fit you both':tab==='set'?'Tap a heart to start your setlist':tab==='boss'?S.group?'No boss levels for this lot. Show-offs':'No boss levels here':tab==='orig'?'Nothing fits without a key change':S.group?'Nothing fits. Add another singer':S.duo?'Nothing fits you both. Try a new partner':S.mute.length&&!fits.length?'You noped everything! Tap Filters to bring some back':'Too narrow. Sing again, a bit higher and lower';
   $('songs').replaceChildren(...r.slice(0,shown).map(o=>{const {s,f,e}=o;const li=el('li'),d=el('div');
