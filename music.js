@@ -117,6 +117,7 @@ function pairEffort(s,f){
 }
 // Groups: one shared key. A song works if somebody can lead it (or every part has a singer); the rest join the chorus.
 // crew is [{lo,hi,rap}]; people without lo/hi are only here for the chorus.
+// cast also reads .fan: this is their go-to song, so they should lead it.
 function seat(p,v,k){
   if(v.lo==null)return null;let best=null;
   for(const oct of[0,-12,12]){
@@ -148,7 +149,7 @@ function groupFit(s,crew){
 // Hand out the jobs. load[i] counts how often person i has had the spotlight, so leads get shared; luck(i,j) is 0 to 1.
 function cast(s,f,crew,load,luck){
   const n=crew.length,least=Math.min(...load),turn=i=>(load[i]-least)*2.5,jobs=crew.map(()=>[]),rapper=crew.some(v=>v.rap);
-  const wants=(i,j)=>turn(i)*(crew[i].rap?0:1)+luck(i,j)*12+(crew[i].rap?-20:0)+(crew[i].lo==null?6:0);
+  const wants=(i,j)=>turn(i)*(crew[i].rap?0:1)+luck(i,j)*12+(crew[i].rap?-20:0)-(crew[i].fan?20:0)+(crew[i].lo==null?6:0);
   const parts=f.parts&&!s.rap?s.team||s.parts:null;
   if(s.rap){
     const pool=crew.map((_,i)=>i).filter(i=>!rapper||crew[i].rap).sort((a,b)=>wants(a,0)-wants(b,0));
@@ -161,12 +162,12 @@ function cast(s,f,crew,load,luck){
       for(let i=0;i<n;i++){
         const x=parts[j].rap?{cost:0}:f.parts[j][i];if(!x)continue;
         const again=pick.slice(0,j).filter(q=>q===i).length;pick[j]=i;
-        go(j+1,c+again*50+60+(parts[j].rap?wants(i,j):x.cost*1.5+turn(i)+luck(i,j)*12));
+        go(j+1,c+again*50+60+(parts[j].rap?wants(i,j):x.cost*1.5+turn(i)+luck(i,j)*12-(crew[i].fan&&!again?6:0)));
       }
     };
     go(0,0);best.forEach((i,j)=>jobs[i].push({job:'part',part:parts[j],...(f.parts[j][i]||{oct:0,over:0})}));
   }else{
-    const pool=crew.map((_,i)=>i).filter(i=>f.whole[i]).sort((a,b)=>f.whole[a].cost*1.2+turn(a)+luck(a,0)*12-(f.whole[b].cost*1.2+turn(b)+luck(b,0)*12));
+    const pool=crew.map((_,i)=>i).filter(i=>f.whole[i]).sort((a,b)=>f.whole[a].cost*1.2-(crew[a].fan?30:0)+turn(a)+luck(a,0)*12-(f.whole[b].cost*1.2-(crew[b].fan?30:0)+turn(b)+luck(b,0)*12));
     for(const i of pool.slice(0,2))jobs[i].push({job:'lead',...f.whole[i]});
   }
   jobs.forEach((x,i)=>{if(x.length)load[i]++;else x.push({job:'chorus',oct:f.whole[i]?.oct||0,over:0})});

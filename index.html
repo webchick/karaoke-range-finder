@@ -48,7 +48,7 @@ h2{font:400 clamp(25px,6vw,34px)/1.1 var(--t);margin-block:24px 14px}
 #deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0;padding:0 20px 8px;scroll-padding:20px;scrollbar-width:none}
 #deck::-webkit-scrollbar{display:none}
 .card{flex:0 0 min(290px,78vw);scroll-snap-align:start;min-height:370px;border-radius:30px;padding:22px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--c);color:var(--k)}
-.card h3{font:400 30px/1.08 var(--t);margin:44px 0 8px;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.card h3{font:400 30px/1.08 var(--t);margin:44px 0 4px;padding-bottom:5px;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-weight:700}
 .card>*{flex-shrink:0}
 .card .key{margin-top:auto;padding-top:16px;font:400 23px/1.15 var(--t)}
@@ -77,9 +77,10 @@ li em.x{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px}.card .x{a
 #top:has(#mix:not([hidden])){flex-wrap:wrap}#top:has(#mix:not([hidden])) h2{flex:1 0 100%}
 #favs{background:#0003;border-radius:24px;padding:16px;margin-top:18px;max-width:640px}#favs h2{margin:0 0 4px;font-size:22px}#favs p{margin:0 0 12px}
 .fav+.fav{margin-top:8px}.fav{display:flex;align-items:center;gap:8px;padding-left:4px}.fav span{flex:1;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.fav small{display:block;font-weight:500}.fav button{min-width:44px;min-height:44px;padding:0 12px}
-#favs input,#favs select{width:100%;min-height:50px;border:0;border-radius:16px;background:#fff;color:var(--ink);padding:0 16px;margin-bottom:8px;font:inherit}#favs input::placeholder{color:#2b0614a8}#favs label{font-weight:700;display:block}
+#favs input,#favs select{width:100%;min-height:50px;border:0;border-radius:16px;background:#fff;color:var(--ink);padding:0 16px;margin:8px 0;font:inherit}#favs input::placeholder{color:#2b0614a8}#favs label{font-weight:700;display:block}
 .hit{display:block;width:100%;text-align:left;border-radius:16px;min-height:50px;padding:6px 16px;margin-bottom:6px;line-height:1.25}.hit small{display:block;font-weight:500}
 #favs .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#favs .go{min-height:48px;font-size:17px;padding:0 22px}
+#favs .open{background:#0002;border-radius:16px;padding:12px;margin-block:8px}#favs .open>b{display:block;font-weight:800;margin-bottom:8px}.fav+.fav{margin-top:8px}
 li em.fave{background:var(--red);color:#fff}
 li em.duo{background:#1746d1;color:#fff}
 li em.star{background:#ff8a3c;color:var(--ink)}
