@@ -33,6 +33,8 @@ Add a line to `SONGS` in `songs.js`, then add the title to at least one list in 
 
 Use the notes as they sound. Sheet music often writes men's parts an octave higher than they are sung.
 
+For a mostly rapped song, use `"rap"` as the last value. Its range isn't checked.
+
 ## Song data
 
 Many ranges come from [Singing Carrots](https://singingcarrots.com/), some moved an octave to match how they sound. Ranges marked `about` are estimates, or cases where sources disagree. Genres and the tough list are judgement calls.

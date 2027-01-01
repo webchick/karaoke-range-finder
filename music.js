@@ -50,13 +50,15 @@ class Tracker{
     for(const v of this.votes){all+=v.w;let s=0,c=0;for(const u of this.votes)if(Math.abs(u.m-v.m)<.7){s+=u.w;c+=u.w*u.m}if(s>top){top=s;mid=c/s}}
     const share=all?top/all:0,progress=Math.min(1,top/15)*Math.min(1,share/.55);
     const note=mid==null?null:Math.round(mid);
-    return {state:loud?'sing':'quiet',progress,note,locked:progress>=1&&this.votes.length>=18};
+    const near=this.votes.filter(v=>Math.abs(v.m-mid)<.7),noisy=near.length>0&&near.reduce((s,v)=>s+1-v.w,0)/near.length>.2;
+    return {noisy,state:loud?'sing':'quiet',progress,note,locked:progress>=1&&this.votes.length>=18};
   }
 }
 
 // Best way to fit a song in lo..hi: original key, a key change, an octave move, or a small stretch.
 // Once the key is changing anyway, a few more presses are cheap, so it also leaves room at the top.
 function fit(s,lo,hi){
+  if(s.rap)return {oct:0,k:0,shift:0,over:0,top:12,cost:1};
   let best=null;
   for(const oct of[0,-12,12])for(let k=-6;k<=6;k++){
     const shift=oct+k,top=hi-s.hi-shift,bottom=s.lo+shift-lo,over=Math.max(0,-top)+Math.max(0,-bottom);
@@ -68,6 +70,7 @@ function fit(s,lo,hi){
 }
 // How hard a song is for THIS singer, in the suggested key. s.tough marks songs that are demanding for anyone.
 function effort(s,f,lo,hi){
+  if(s.rap)return s.tough?{n:3,level:'boss',why:'is fast, with a lot of words'}:{n:1.25,level:'mid',why:''};
   const use=(s.hi-s.lo)/(hi-lo),why=[];let n=0;
   if(f.over){n+=2;why.push(`goes ${f.over===1?'a note':'two notes'} past your range`)}
   else if(use>=.9){n+=1.25;why.push('uses nearly every note you have')}

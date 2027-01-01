@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
-const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
-const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[]};
+const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,rap:src==='rap',tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
+const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null};
 const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -82,17 +82,17 @@ async function listen(){
       const on=r.state==='sing';quiet=on?0:quiet+1;
       say(`Hold it ${which}!`,quiet>25?'Get right up on the mic, lips almost touching.':'One long “ahhh” until the ring fills.');
       pose(r.note,on?.95+.15*Math.sin(t/70):.22,r.progress);
-      if(r.locked){choose(r.note,true);return}
-      if(t-t0>6000&&r.note!=null&&r.note!==offer){offer=r.note;acts(btn(`Close enough, use ${name(r.note)}`,()=>choose(offer,true),true),btn('Stop',()=>go(S.step)))}
+      if(r.locked){choose(r.note,true,r.noisy);return}
+      if(t-t0>6000&&r.note!=null&&r.note!==offer){offer=r.note;acts(btn(`Close enough, use ${name(r.note)}`,()=>choose(offer,true,true),true),btn('Stop',()=>go(S.step)))}
     }
     setTimeout(tick,40);
   };
   tick();
 }
 
-function choose(m,sung){
+function choose(m,sung,noisy){
   stop();pick=m;const bad=S.step==='lo'&&m>=S.hi-4,hi=S.step==='hi';
-  say(bad?'Lower, lower!':sung?'Nailed it!':'This one?',bad?`That’s ${name(m)} and your high was ${name(S.hi)}. Dig deeper, or redo the high note.`:`${name(m)} is your ${hi?'high':'low'} note. Nudge it if it’s off.`);
+  say(bad?'Lower, lower!':noisy?'I think I got it':sung?'Nailed it!':'This one?',bad?`That’s ${name(m)} and your high was ${name(S.hi)}. Dig deeper, or redo the high note.`:noisy?`Sounds like ${name(m)}, but it’s loud in here. Tap Hear it to check, or try again somewhere quieter.`:`${name(m)} is your ${hi?'high':'low'} note. Nudge it if it’s off.`);
   pose(m,.3,1);
   const n=d=>()=>choose(Math.min(HI,Math.max(LO,pick+d)));
   acts(bad?btn('Sing again',listen,true):btn(hi?'Next, my low note':'Show me my songs',()=>{if(hi){S.hi=m;S.lo=null;go('lo')}else{S.lo=m;go('done')}},true),
@@ -101,7 +101,7 @@ function choose(m,sung){
 }
 
 function go(step){
-  stop();S.step=step;pick=null;if(step==='hi')S.hi=S.lo=null;save();pose(null);
+  stop();S.step=step;pick=null;if(step==='hi'){if(S.hi!=null&&S.lo!=null)S.past={hi:S.hi,lo:S.lo};S.hi=S.lo=null}save();pose(null);
   const d=step==='done',y=step==='year';
   $('app').hidden=d;$('done').hidden=!d;$('wheel').hidden=!y;$('back').hidden=y;$('keys').hidden=y||!piano;
   $('back').onclick=()=>go(step==='lo'?'hi':'year');
@@ -126,6 +126,8 @@ const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.i
 function results(){
   const n=S.hi-S.lo;$('rng').textContent=`${name(S.lo)}–${name(S.hi)}`;$('len').textContent=`${(n/12).toFixed(1)} octaves, born ${S.born}`;
   $('redo').replaceChildren(btn('Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
+  // A noisy room can shrink a range, so offer the earlier one back. Swapping keeps both.
+  const p=S.past;if(p&&(p.lo<=S.lo-3||p.hi>=S.hi+3))$('redo').append(' ',btn(`Use earlier ${name(p.lo)}–${name(p.hi)}`,()=>{S.past={hi:S.hi,lo:S.lo};S.hi=p.hi;S.lo=p.lo;go('done')}));
   fits=DB.map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.02-x.e.n*.06-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
   S.genres=S.genres.filter(g=>fits.some(x=>x.s.genres.includes(g)));
   genres();deck();chips();list();
@@ -145,7 +147,7 @@ function deck(){
   const g=inGenre(),easy=g.filter(x=>x.e.level!=='boss'),picks=(easy.length?easy:g).slice(0,8);
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map(({s,f},i)=>{const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
-    const k=el('div','key',tag(f));k.append(el('small','',how(f)));const a=link(s);a.textContent='Find the karaoke';
+    const k=el('div','key',s.rap?'Mostly rapped':tag(f));k.append(el('small','',s.rap?'Any voice works. It’s all about the flow.':how(f)));const a=link(s);a.textContent='Find the karaoke';
     c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
@@ -158,12 +160,12 @@ function list(){
   r=r.filter(x=>(x.s.title+' '+x.s.artist).toLowerCase().includes(q));
   $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels for you. Show-off':tab==='orig'?'Nothing fits without a key change':'Too narrow. Sing again, a bit higher and lower';
   $('songs').replaceChildren(...r.slice(0,shown).map(({s,f,e})=>{const li=el('li'),d=el('div');
-    d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',tag(f)+(f.over?', a stretch':'')),el('small','',` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
+    d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',s.rap?'Mostly rapped':tag(f)+(f.over?', a stretch':'')),el('small','',s.rap?' · any voice':` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
     if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,e.level==='boss'?'Boss level for you':'Easy win'));
     if(e.level==='boss'&&e.why)d.append(el('small','why',e.why[0].toUpperCase()+e.why.slice(1)+'.'));li.append(d,link(s),heart(s));return li}));
   $('more').hidden=r.length<=shown;
   const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
-  $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.length} song ranges come from `,a,'. “About” means less certain, so try the chorus first.');
+  $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.filter(s=>!s.rap).length} sung songs’ ranges come from `,a,'. “About” means less certain, so try the chorus first.');
 }
 $('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
 
