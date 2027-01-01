@@ -407,11 +407,21 @@ function deck(){
 }
 function chips(){$('chips').replaceChildren(...[['you',S.group?'For your group':S.duo?'For you two':'For you'],...(S.group?[['parts','Split into parts']]:S.duo?[['parts','Real duets']]:[]),['crowd','Crowd-pleasers'],...(fits[0]?.f.easy?[]:[['orig','Original key']]),...(S.group?[]:[['easy','Easy wins']]),['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>{const x=DB.find(s=>s.id===i);return x&&!hidden(x)}).length||''}`]].map(([id,t])=>{
   const b=btn(t.trim(),()=>{tab=id;shown=12;chips();list()});if(id===tab)b.className='on';b.setAttribute('aria-pressed',id===tab);return b}))}
+// By year starts around their teens rather than a century ago. Searching looks at every year.
+let from=null,fromBorn=null;
+function byYear(r,q){
+  r=[...r].sort((a,b)=>a.s.year-b.s.year);const last=r.at(-1)?.s.year,w=$('from');$('when').hidden=!!q||!r.length||last<=1950;if($('when').hidden)return r;
+  if(from==null||fromBorn!==S.born){from=Math.min(S.born+13,now-8);fromBorn=S.born}
+  w.min=1950;w.max=last;const y=Math.min(last,Math.max(1950,from));w.value=y;const t=y<=1950?'All the way back':`From ${y}`;
+  $('fromy').textContent=t;w.setAttribute('aria-valuetext',t);w.style.setProperty('--at',(y-1950)/(last-1950)*100+'%');
+  return y<=1950?r:r.filter(x=>x.s.year>=y);
+}
+$('from').oninput=()=>{from=+$('from').value;shown=12;list()};
 function list(){
   const q=norm($('q').value);let r=tab==='set'?fits.slice():inGenre();
   if(tab==='orig')r=r.filter(x=>!x.f.shift&&!x.f.over);if(tab==='set')r=r.filter(x=>S.saved.includes(x.s.id));
   // One list: songs rooms love, plus any where the crowd has a part. Those carry the star.
-  if(tab==='crowd')r=r.filter(x=>x.s.crowd||x.s.call);if(tab==='parts')r=r.filter(x=>S.group?x.f.parts?.length:x.s.parts);if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
+  if(tab==='crowd')r=r.filter(x=>x.s.crowd||x.s.call);if(tab==='parts')r=r.filter(x=>S.group?x.f.parts?.length:x.s.parts);if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r=byYear(r,q);else $('when').hidden=true;
   if(tab!=='old'&&tab!=='set')r=thinRap(r);
   r=r.filter(x=>norm(x.s.title+' '+x.s.artist).includes(q));
   $('count').textContent=r.length?`${r.length} ${S.lang&&tab!=='set'?S.lang+' ':''}${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':(r.length===1?'song':'songs')+(fits[0].f.easy?S.group?' for':'':r.length===1?' fits':' fit')}${tab==='set'?'':S.group?' your group':S.duo?' you both':''}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='crowd'||tab==='star'?'No crowd songs fit yet':tab==='parts'?S.group?'No split songs fit your group':'No real duets fit you both':tab==='set'?'Tap a heart to start your setlist':tab==='boss'?S.group?'No boss levels for this lot. Show-offs':'No boss levels here':tab==='orig'?'Nothing fits without a key change':S.group?'Nothing fits. Add another singer':S.duo?'Nothing fits you both. Try a new partner':S.mute.length&&!fits.length?'You noped everything! Tap Filters to bring some back':'Too narrow. Sing again, a bit higher and lower';
