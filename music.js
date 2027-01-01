@@ -188,9 +188,17 @@ function alike(s,t){
   r+=.1*(!!s.tough===!!t.tough)+.1*(!!s.crowd===!!t.crowd)+.1*Math.exp(-(((s.hi-t.hi)/4)**2)/2);
   return Math.min(1,(s.rap===t.rap?r:r*.6)+same);
 }
+// How many ordinary voices can manage a song in its original key, 0 to 1, for people who skip the singing.
+// Eight typical voices, low to high, each about an octave and a half; anyone may move an octave.
+function anyone(s){
+  if(s.rap)return s.tough?0:.4;let t=0;
+  for(const lo of[41,43,45,47,53,55,57,59]){let b=0;
+    for(const o of[-12,0,12]){const over=Math.max(0,s.hi+o-lo-18)+Math.max(0,lo-s.lo-o);b=Math.max(b,over?over<=2?.5:0:1)}t+=b/8}
+  return t;
+}
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
   const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
   return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
 }
-if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,groupFit,cast,groupEffort,alike,know};
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,groupFit,cast,groupEffort,alike,anyone,know};
