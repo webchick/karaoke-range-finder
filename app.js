@@ -367,7 +367,7 @@ function deck(){
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map((o,i)=>{const {s,f}=o;const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
     const k=el('div','key',s.rap?'Mostly rapped':label(f));if(f.group)k.append(...(f.k?[el('small','',press(f))]:[]),...jobLines(o));else k.append(el('small','',f.a?press(f)+both(s,f):s.rap?'Any voice works. It’s all about the flow.':f.easy?'Start on any note that feels good.':how(f)));
-    if(s.call)k.append(el('small','',`Crowd: ${s.call}`));if(s.drag&&!(young()&&ANTHEMS.includes(s.title)))k.append(el('small','',`Heads up: ${s.drag}.`));if(o.fans?.length)k.append(el('small','',fanTag(o.fans)+'.'));else if(o.like?.best>=.5)k.append(el('small','',because(o.like)));const a=link(s);a.textContent='Find the karaoke';
+    if(s.call)k.append(el('small','',`Crowd: ${s.call}`));if(s.drag&&!(s.drag==='very repetitive'&&young()&&ANTHEMS.includes(s.title)))k.append(el('small','',`Heads up: ${s.drag}.`));if(o.fans?.length)k.append(el('small','',fanTag(o.fans)+'.'));else if(o.like?.best>=.5)k.append(el('small','',because(o.like)));const a=link(s);a.textContent='Find the karaoke';
     c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year} · ${mins(s)}`),...(s.call?[el('span','x','★ Crowd joins in')]:[]),...(young()&&ANTHEMS.includes(s.title)?[el('span','x','Kids go wild')]:[]),...(s.lang?[el('span','x',`In ${s.lang}`)]:[]),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }

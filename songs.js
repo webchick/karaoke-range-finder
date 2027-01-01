@@ -467,7 +467,9 @@ const SONGS = [
 ["Popular","Kristin Chenoweth",2003,"A3","C5",2,"sc"],
 ["Defying Gravity","Idina Menzel & Kristin Chenoweth",2003,"G#3","F5",2,"sc"],
 ["Cha Cha Slide","DJ Casper",2000,"C3","C4",2,"rap"],
-["Cotton Eye Joe","Rednex",1994,"D4","E5",2,"sc"]
+["Cotton Eye Joe","Rednex",1994,"D4","E5",2,"sc"],
+["Cupid Shuffle","Cupid",2007,"F3","A#4",2,"sc"],
+["The Chicken Dance","Bob Kames",1982,"C4","C5",2,"about"]
 ];
 
 // Demanding for anyone, even when the notes fit: big belts, long held notes, fast runs or falsetto. A judgement call, edit freely.
@@ -553,6 +555,8 @@ const TOUGH = new Set([
 // Genres. A song can be in more than one.
 const GENRES = {
 "Kids and family": [
+  "Cupid Shuffle",
+  "The Chicken Dance",
   "Cha Cha Slide",
   "Cotton Eye Joe",
   "What Was I Made For?",
@@ -1031,6 +1035,7 @@ const GENRES = {
   "Save a Horse (Ride a Cowboy)"
 ],
 "Soul and R&B": [
+  "Cupid Shuffle",
   "First Love",
   "Purple Rain",
   "When Doves Cry",
@@ -1085,6 +1090,8 @@ const GENRES = {
   "Thank U, Next"
 ],
 "Disco and dance": [
+  "Cupid Shuffle",
+  "The Chicken Dance",
   "Cha Cha Slide",
   "Cotton Eye Joe",
   "Abracadabra",
@@ -1486,6 +1493,8 @@ const DUETS = {
 // The karaoke test. A crowd-pleaser is in PARTY, runs under about 4 minutes (4:15 at most, so Livin' on a Prayer survives) and isn't in DRAG.
 // Length in seconds, mostly the first one on the song's Wikipedia page. Karaoke versions can differ.
 const LENGTHS = {
+  "Cupid Shuffle": 230,
+  "The Chicken Dance": 170,
   "Cha Cha Slide": 222,
   "Cotton Eye Joe": 194,
   "Ordinary": 186,
@@ -1953,6 +1962,7 @@ const LENGTHS = {
 };
 // Upbeat, fun, and the room sings along. A judgement call, edit freely.
 const PARTY = new Set([
+  "Cupid Shuffle",
   "Cha Cha Slide",
   "Cotton Eye Joe",
   "That's So True",
@@ -2186,6 +2196,8 @@ const PARTY = new Set([
 ]);
 // The crowd answers back, and what they shout.
 const CALL = {
+  "Cupid Shuffle": "To the right, to the right!",
+  "The Chicken Dance": "Clap, clap, clap, clap!",
   "Cha Cha Slide": "Everybody clap your hands!",
   "Cotton Eye Joe": "Where did you come from?",
   "Abracadabra": "Abracadabra!",
@@ -2308,6 +2320,8 @@ const CALL = {
 };
 // Dead air on stage: long breaks or outros, or very repetitive.
 const DRAG = {
+  "Cupid Shuffle": "very repetitive",
+  "The Chicken Dance": "more dancing than singing, and most versions have no words",
   "Cha Cha Slide": "mostly calling out dance moves",
   "Cotton Eye Joe": "very repetitive",
 "Ella, elle l'a": "long outro",
@@ -2833,7 +2847,9 @@ const ANTHEMS = [
 "Cha Cha Slide",
 "We Don't Talk About Bruno",
 "Cotton Eye Joe",
+"Cupid Shuffle",
 "Golden",
+"The Chicken Dance",
 "Let It Go",
 "Who Let the Dogs Out",
 "Soda Pop",
