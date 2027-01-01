@@ -1,0 +1,175 @@
+{
+const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
+const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,boss:BOSS.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
+const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[]};
+const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
+let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const btn=(t,f,go)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(go)b.className='go';b.onclick=f;return b};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=(t,h)=>{if($('say').textContent!==t)$('say').textContent=t;if(h!=null&&$('hint').textContent!==h)$('hint').textContent=h};
+const v=(k,x)=>root.style.setProperty('--'+k,x);
+const acts=(...b)=>$('acts').replaceChildren(...b);
+
+// The character: mouth, height and screen colour follow the note.
+const COL=[[92,10,60],[211,18,47],[214,72,0]];
+function pose(m,open=.22,p=0){
+  v('o',open);v('p',p);v('e',open>.7?.75:1);
+  $('note').hidden=m==null;if(m!=null)$('note').textContent=name(m);
+  const x=m==null?.5:Math.min(1,Math.max(0,(m-40)/38));v('y',m==null?0:(.5-x)*50);
+  const a=x<.5?0:1,f=x<.5?x*2:x*2-1;
+  document.body.style.backgroundColor=m==null?'':`rgb(${COL[a].map((c,i)=>Math.round(c+(COL[a+1][i]-c)*f))})`;
+  for(const k of $('keys').children)k.classList.toggle('now',+k.dataset.m===m);
+}
+
+// Year wheel
+for(let y=Y0;y<=Y1;y++){const b=el('b','',y);b.onclick=()=>spin(y,true);$('wheel').append(b)}
+function spin(y,smooth){y=Math.min(Y1,Math.max(Y0,y));$('wheel').scrollTo({left:(y-Y0)*150,behavior:smooth?'smooth':'instant'});setYear(y)}
+function setYear(y){
+  S.born=y;[...$('wheel').children].forEach((b,i)=>b.classList.toggle('on',i===y-Y0));
+  const w=$('wheel');w.setAttribute('aria-valuenow',y);w.setAttribute('aria-valuemin',Y0);w.setAttribute('aria-valuemax',Y1);
+  const s=DB.filter(s=>s.year-y>=10&&s.year-y<=20).sort((a,b)=>b.fame-a.fame||Math.abs(a.year-y-16)-Math.abs(b.year-y-16))[0];
+  $('hint').textContent=s?`You were about ${s.year-y} when “${s.title}” came out.`:'Spin to your year.';
+}
+$('wheel').onscroll=()=>{if(S.step==='year')setYear(Math.min(Y1,Math.max(Y0,Y0+Math.round($('wheel').scrollLeft/150))))};
+$('wheel').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(d){e.preventDefault();spin(S.born+d)}};
+
+// Piano, for when there's no mic
+{const WH=[0,2,4,5,7,9,11],all=Array.from({length:HI-LO+1},(_,i)=>LO+i),W=all.filter(m=>WH.includes(m%12)),w=100/W.length;
+for(const m of all){const b=!WH.includes(m%12),n=W.filter(x=>x<m).length,k=el('i',b?'b':'');k.dataset.m=m;
+  k.style.left=(b?n*w-w*.3:n*w)+'%';k.style.width=(b?w*.6:w)+'%';if(m%12===0)k.append(el('span','','C'));
+  k.onclick=()=>choose(m);$('keys').append(k)}}
+
+// Playback. A fresh context each time the mic has been used: phones otherwise keep routing
+// sound to the quiet earpiece. Strong overtones make low notes audible on small speakers.
+let pctx=null,playing=0;
+async function play(m){
+  const id=++playing;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+  if(!pctx||pctx.state==='closed')pctx=new(window.AudioContext||window.webkitAudioContext)();
+  const a=pctx;
+  try{await Promise.race([a.resume(),new Promise(r=>setTimeout(r,600))])}catch{}
+  if(id!==playing)return;
+  if(a.state!=='running'){$('hint').textContent='Your browser blocked the sound. Tap Hear it once more.';pctx=null;return}
+  const f=440*2**((m-69)/12),t=a.currentTime+.03,o=a.createOscillator(),g=a.createGain(),c=a.createDynamicsCompressor();
+  const im=new Float32Array([0,.7,.9,.8,.7,.55,.45,.35,.28,.2,.15,.1]);
+  o.setPeriodicWave(a.createPeriodicWave(new Float32Array(im.length),im));o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.95,t+.04);g.gain.setValueAtTime(.95,t+1.3);g.gain.linearRampToValueAtTime(0,t+1.7);
+  o.connect(g).connect(c).connect(a.destination);o.start(t);o.stop(t+1.75);
+  play.out=c;pose(m,1,1);setTimeout(()=>{if(id===playing&&pick===m)pose(m,.3,1)},1600);
+}
+
+function stop(){run++;playing++;mic?.getTracks().forEach(t=>t.stop());mic=null;mctx?.close().catch(()=>{});mctx=null}
+async function listen(){
+  stop();pctx?.close().catch(()=>{});pctx=null;
+  const id=run;pick=null;$('keys').hidden=true;pose(null);say('Ready?','Tap Allow if your browser asks for the mic.');acts();
+  try{
+    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
+    mctx=new(window.AudioContext||window.webkitAudioContext)();mctx.resume();
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(id!==run){st.getTracks().forEach(t=>t.stop());return}
+    mic=st;
+  }catch(e){if(id===run){stop();piano=true;go(S.step);$('hint').textContent=(e?.name==='NotFoundError'?'No mic found.':'The mic isn’t available here.')+' Hum your note and find it on the piano, or open this page in a browser.'}return}
+  const a=mctx,an=a.createAnalyser(),buf=new Float32Array(an.fftSize=8192),T=new Tracker(LO,HI,S.step==='hi'),t0=performance.now();
+  a.createMediaStreamSource(mic).connect(an);
+  const which=S.step==='hi'?'high':'low';let offer=null,quiet=0;
+  acts(btn('Stop',()=>go(S.step)));
+  const tick=()=>{
+    if(id!==run)return;
+    an.getFloatTimeDomainData(buf);const t=performance.now(),r=T.push(buf,a.sampleRate,t);
+    if(r.state==='room'){say('Shh, one sec','Checking how loud it is in here.');v('e',.12)}
+    else{
+      const on=r.state==='sing';quiet=on?0:quiet+1;
+      say(`Hold it ${which}!`,quiet>25?'Get right up on the mic, lips almost touching.':'One long “ahhh” until the ring fills.');
+      pose(r.note,on?.95+.15*Math.sin(t/70):.22,r.progress);
+      if(r.locked){choose(r.note,true);return}
+      if(t-t0>6000&&r.note!=null&&r.note!==offer){offer=r.note;acts(btn(`Close enough, use ${name(r.note)}`,()=>choose(offer,true),true),btn('Stop',()=>go(S.step)))}
+    }
+    setTimeout(tick,40);
+  };
+  tick();
+}
+
+function choose(m,sung){
+  stop();pick=m;const bad=S.step==='lo'&&m>=S.hi-4,hi=S.step==='hi';
+  say(bad?'Lower, lower!':sung?'Nailed it!':'This one?',bad?`That’s ${name(m)} and your high was ${name(S.hi)}. Dig deeper, or redo the high note.`:`${name(m)} is your ${hi?'high':'low'} note. Nudge it if it’s off.`);
+  pose(m,.3,1);
+  const n=d=>()=>choose(Math.min(HI,Math.max(LO,pick+d)));
+  acts(bad?btn('Sing again',listen,true):btn(hi?'Next, my low note':'Show me my songs',()=>{if(hi){S.hi=m;S.lo=null;go('lo')}else{S.lo=m;go('done')}},true),
+    btn('Hear it',()=>play(pick)),btn('Lower',n(-1)),btn('Higher',n(1)),bad?btn('Redo high',()=>go('hi')):btn('Sing again',listen));
+  if(!sung)play(m);
+}
+
+function go(step){
+  stop();S.step=step;pick=null;if(step==='hi')S.hi=S.lo=null;save();pose(null);
+  const d=step==='done',y=step==='year';
+  $('app').hidden=d;$('done').hidden=!d;$('wheel').hidden=!y;$('back').hidden=y;$('keys').hidden=y||!piano;
+  $('back').onclick=()=>go(step==='lo'?'hi':'year');
+  [...$('dots').children].forEach((i,n)=>i.classList.toggle('on',n<=['year','hi','lo'].indexOf(step)));
+  const pn=()=>btn(piano?'Hide piano':'No mic?',()=>{piano=!piano;go(S.step)});
+  if(y){say('When were you born?');acts(btn('That’s me',()=>go('hi'),true));spin(S.born)}
+  else if(d){shown=12;tab='you';results();scrollTo(0,0)}
+  else if(step==='hi'){say('Hit your highest note','Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),pn())}
+  else{say('Now go low','Your lowest comfy note, before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),pn())}
+}
+
+const sg=n=>`${n>0?'+':'−'}${Math.abs(n)}`;
+const tag=f=>[f.oct?(f.oct<0?'Octave down':'Octave up'):'',f.k?'Key '+sg(f.k):''].filter(Boolean).join(', ')||'Original key';
+const how=f=>[f.k?`Press key-${f.k<0?'down':'up'} ${Math.abs(f.k)===1?'once':Math.abs(f.k)===2?'twice':Math.abs(f.k)+' times'}.`:'',f.oct?`Sing it an octave ${f.oct<0?'lower':'higher'}.`:'',f.over?'One note is a stretch.':''].filter(Boolean).join(' ')||'Fits you as is. Just sing.';
+const link=s=>{const a=el('a','','Find it');a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(`${s.title} ${s.artist} karaoke`);a.setAttribute('aria-label',`Find ${s.title} karaoke on YouTube`);return a};
+function heart(s){const b=btn('',()=>{S.saved=S.saved.includes(s.id)?S.saved.filter(x=>x!==s.id):[...S.saved,s.id];save();
+    for(const h of document.querySelectorAll('.sv'))h.setAttribute('aria-pressed',S.saved.includes(h.dataset.id));chips();if(tab==='set')list()});
+  b.className='sv';b.dataset.id=s.id;b.setAttribute('aria-label','Save '+s.title+' to setlist');b.setAttribute('aria-pressed',S.saved.includes(s.id));
+  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.500 2.500 12 2.500 8.300 2.500 5.400 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.900 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200Z"/></svg>';return b}
+let fits=[];
+const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.includes(g)));
+function results(){
+  const n=S.hi-S.lo;$('rng').textContent=`${name(S.lo)}–${name(S.hi)}`;$('len').textContent=`${(n/12).toFixed(1)} octaves, born ${S.born}`;
+  $('redo').replaceChildren(btn('Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
+  fits=DB.map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.025-(x.s.boss?.3:0)-(x.s.hi+x.f.shift>=S.hi?.06:0)})).sort((a,b)=>b.score-a.score);
+  S.genres=S.genres.filter(g=>fits.some(x=>x.s.genres.includes(g)));
+  genres();deck();chips();list();
+  const on=$('genres').querySelector('.on');if(on)$('genres').scrollLeft=on.offsetLeft-$('genres').offsetLeft-20;
+}
+// Genre filter: pick one or more genres (a song needs to match any of them), and the posters and the list both follow.
+function genres(){
+  const at=$('genres').scrollLeft;
+  $('genres').replaceChildren(...['',...Object.keys(GENRES)].map(g=>{
+    const n=g?fits.filter(x=>x.s.genres.includes(g)).length:fits.length;if(!n)return null;
+    const on=g?S.genres.includes(g):!S.genres.length;
+    const b=btn(g||'All genres',()=>{S.genres=!g?[]:on?S.genres.filter(x=>x!==g):[...S.genres,g];shown=12;save();genres();deck();list()});
+    b.append(' ',el('small','',n));if(on)b.className='on';b.setAttribute('aria-pressed',on);return b}).filter(Boolean));
+  $('genres').scrollLeft=at;
+}
+function deck(){
+  const g=inGenre(),easy=g.filter(x=>!x.s.boss),picks=(easy.length?easy:g).slice(0,8);
+  const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
+  $('deck').replaceChildren(...picks.map(({s,f},i)=>{const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
+    const k=el('div','key',tag(f));k.append(el('small','',how(f)));const a=link(s);a.textContent='Find the karaoke';
+    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),k,a,heart(s));return c}));
+  $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
+}
+function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easiest'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.length||''}`]].map(([id,t])=>{
+  const b=btn(t.trim(),()=>{tab=id;shown=12;chips();list()});if(id===tab)b.className='on';b.setAttribute('aria-pressed',id===tab);return b}))}
+function list(){
+  const q=$('q').value.trim().toLowerCase();let r=tab==='set'?fits.slice():inGenre();
+  if(tab==='orig')r=r.filter(x=>!x.f.shift&&!x.f.over);if(tab==='set')r=r.filter(x=>S.saved.includes(x.s.id));
+  if(tab==='boss')r=r.filter(x=>x.s.boss);if(tab==='easy')r=r.filter(x=>!x.s.boss).sort((a,b)=>a.s.hi-a.s.lo-b.s.hi+b.s.lo);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
+  r=r.filter(x=>(x.s.title+' '+x.s.artist).toLowerCase().includes(q));
+  $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels in your range':tab==='orig'?'Nothing fits without a key change':'Too narrow. Sing again, a bit higher and lower';
+  $('songs').replaceChildren(...r.slice(0,shown).map(({s,f})=>{const li=el('li'),d=el('div');
+    d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',tag(f)+(f.over?', a stretch':'')),el('small','',` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
+    if(s.boss)d.querySelector('b').append(' ',el('em','','Boss level'));li.append(d,link(s),heart(s));return li}));
+  $('more').hidden=r.length<=shown;
+  const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
+  $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.length} song ranges come from `,a,'. “About” means less certain, so try the chorus first.');
+}
+$('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
+
+const boot=d=>{let o=d?.step?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o)Object.assign(S,o);S.born=+S.born||1990;if(!Array.isArray(S.saved))S.saved=[];if(!Array.isArray(S.genres))S.genres=[];
+  go(S.step==='done'&&S.hi!=null&&S.lo!=null?'done':S.step==='lo'&&S.hi!=null?'lo':['hi','lo'].includes(S.step)?'hi':'year')};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+window.karaokeTest={play,ctx:()=>pctx};
+}

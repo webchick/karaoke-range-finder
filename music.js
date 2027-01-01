@@ -1,0 +1,73 @@
+// Pure music logic: note names, pitch detection, song matching. No DOM.
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const name=m=>NAMES[m%12].replace('#','♯')+(Math.floor(m/12)-1);
+const midi=n=>{const [,l,a,o]=n.match(/^([A-G])([#b]?)(\d)$/);return NAMES.indexOf(l)+(a==='#'?1:a==='b'?-1:0)+12*(+o+1)};
+
+// YIN pitch detection. Returns a fractional MIDI number, or null for silence or noise.
+function pitch(buf,rate){
+  const W=buf.length>>1, lo=Math.floor(rate/1400), hi=Math.min(W-1,Math.ceil(rate/60));
+  let e=0;for(let i=0;i<W;i++)e+=buf[i]*buf[i];
+  if(Math.sqrt(e/W)<.006)return null;
+  const d=new Float32Array(hi+1);let sum=0;d[0]=1;
+  for(let t=1;t<=hi;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x}sum+=s;d[t]=sum?s*t/sum:1}
+  for(let t=lo;t<hi;t++)if(d[t]<.15){
+    while(t+1<hi&&d[t+1]<d[t])t++;
+    const a=d[t-1],b=d[t],c=d[t+1],q=a+c-2*b,f=rate/(t+(q?(a-c)/(2*q):0));
+    return 69+12*Math.log2(f/440);
+  }
+  return null;
+}
+
+// Noise-tolerant version for loud rooms: lower sample rate, longer window, and it reports
+// how unclear the pitch is (0 = clean, 1 = noise) instead of giving up.
+function pitchLoud(buf,rate,cut=60){
+  const q=Math.max(1,Math.round(rate/16000)),r=rate/q,N0=Math.floor(buf.length/q),N=N0-(cut>100?200:0),x=new Float32Array(N);
+  let e=0,lp=0;const hp=Math.exp(-2*Math.PI*cut/r),y=[0,0,0],p=[0,0,0],n=cut>100?3:1,skip=n>1?200:0;
+  for(let i=0;i<N0;i++){let v=0;for(let j=0;j<q;j++)v+=buf[i*q+j];v/=q;
+    for(let k=0;k<n;k++){const u=v;v=y[k]=hp*(y[k]+u-p[k]);p[k]=u}lp+=.45*(v-lp);if(i>=skip){x[i-skip]=lp;e+=lp*lp}}
+  const rms=Math.sqrt(e/N),hi=Math.ceil(r/60),lo=Math.floor(r/1100),W=N-hi-1,d=new Float32Array(hi+2);
+  let sum=0,best=1;d[0]=1;
+  for(let t=1;t<=hi+1;t++){let s=0;for(let i=0;i<W;i++){const z=x[i]-x[i+t];s+=z*z}sum+=s;d[t]=sum?s*t/sum:1;if(t>=lo&&t<=hi&&d[t]<best)best=d[t]}
+  for(let t=lo;t<=hi;t++)if(d[t]<=best+.1&&d[t]<=d[t-1]&&d[t]<=d[t+1]){
+    const a=d[t-1],b=d[t],c=d[t+1],k=a+c-2*b;
+    return {rms,unclear:b,midi:69+12*Math.log2(r/(t+(k?(a-c)/(2*k):0))/440)};
+  }
+  return {rms,unclear:1,midi:null};
+}
+// Listens to the room first, then lets frames louder than the room vote for a note.
+// Gaps and stray notes cost a little progress rather than restarting the hold.
+class Tracker{
+  constructor(lo,hi,high){Object.assign(this,{lo,hi,cut:high?190:60,room:[],votes:[],t0:null,floor:0})}
+  push(buf,rate,t){
+    this.t0??=t;const f=pitchLoud(buf,rate,this.cut),age=t-this.t0;
+    if(age<900){this.room.push(f.rms);return{state:'room',progress:0}}
+    if(!this.floor){this.room.sort((a,b)=>a-b);this.floor=Math.max(.003,this.room[Math.floor(this.room.length*.75)]||0)}
+    // A very clear pitch also counts, in case they were already singing during the room check.
+    const loud=f.rms>this.floor*1.35||(f.unclear<.1&&f.rms>this.floor*.7),good=loud&&f.midi!=null&&f.unclear<.5&&f.midi>this.lo-.5&&f.midi<this.hi+.5;
+    if(good)this.votes.push({t,m:f.midi,w:1-f.unclear});
+    this.votes=this.votes.filter(v=>t-v.t<2600);
+    let top=0,mid=null,all=0;
+    for(const v of this.votes){all+=v.w;let s=0,c=0;for(const u of this.votes)if(Math.abs(u.m-v.m)<.7){s+=u.w;c+=u.w*u.m}if(s>top){top=s;mid=c/s}}
+    const share=all?top/all:0,progress=Math.min(1,top/15)*Math.min(1,share/.55);
+    const note=mid==null?null:Math.round(mid);
+    return {state:loud?'sing':'quiet',progress,note,locked:progress>=1&&this.votes.length>=18};
+  }
+}
+
+// Cheapest way to fit a song in lo..hi: original key, a key change, an octave move, or a small stretch.
+function fit(s,lo,hi){
+  let best=null;
+  for(const oct of[0,-12,12])for(let k=-6;k<=6;k++){
+    const shift=oct+k, over=Math.max(0,lo-(s.lo+shift))+Math.max(0,s.hi+shift-hi);
+    if(over>2)continue;
+    const cost=Math.abs(k)+(oct?1.5:0)+over*5;
+    if(!best||cost<best.cost)best={oct,k,shift,over,cost};
+  }
+  return best;
+}
+// Songs from your teens stick hardest; singalong standards are known at any age.
+function know(s,born){
+  const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
+  return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
+}
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,know};

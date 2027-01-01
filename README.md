@@ -1,1 +1,38 @@
-# karaoke-range-finder
+# Karaoke range finder
+
+Enter your birth year, sing your highest and lowest comfortable notes, and get karaoke songs you probably know that fit your voice, with key-change advice. It's built to work in a noisy karaoke bar.
+
+It's a static site: no build step, no server and no accounts. Audio is analysed in the browser and never recorded or uploaded. Your range and setlist are saved only in your own browser.
+
+## Run it
+
+Browsers only allow the microphone on `https://` or `localhost`:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `songs.js` | The songs, their ranges, genres and "Boss level" list. Edit this to add songs. |
+| `music.js` | Pitch detection, noise handling and song matching. |
+| `app.js` | The screens, microphone and playback. |
+| `index.html` | Layout and styles. |
+
+## Adding a song
+
+Add a line to `SONGS` in `songs.js`, then add the title to at least one list in `GENRES`:
+
+```js
+["Title", "Artist", 1999, "A2", "F4", 1, "about"],
+```
+
+Use the notes as they sound. Sheet music often writes men's parts an octave higher than they are sung.
+
+## Song data
+
+Many ranges come from [Singing Carrots](https://singingcarrots.com/), some moved an octave to match how they sound. Ranges marked `about` are estimates, or cases where sources disagree. Genres and Boss level are judgement calls.
