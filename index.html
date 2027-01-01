@@ -12,6 +12,7 @@ body{margin:0;background:var(--red);color:#fff;font:500 17px/1.45 Figtree,system
 [hidden]{display:none!important}
 button,input{font:inherit;color:inherit}
 button{font-weight:800;border:0;cursor:pointer;min-height:48px;border-radius:99px;padding:0 22px;background:#0003;transition:transform .12s}
+button:disabled{opacity:.5;cursor:default}
 button:active{transform:scale(.94)}
 button.go{background:#fff;color:var(--ink);min-height:60px;font-size:19px;padding:0 34px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -66,6 +67,7 @@ li .k{display:inline-block;font-weight:800;font-size:14px;color:#b50d27}
 li em{font:800 13px/1 Figtree,sans-serif;background:var(--ink);color:var(--sun);padding:4px 9px;border-radius:99px;display:inline-block;white-space:nowrap}
 li em.x{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px}.card .x{align-self:flex-start;margin-top:10px;font:800 13px/1 Figtree,sans-serif;padding:5px 10px;border-radius:99px;box-shadow:inset 0 0 0 1.5px}
 #top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block:24px 14px}#top h2{margin:0}#top button{min-height:44px;padding:0 16px;flex:none}li em.great{background:#ff9cc0;color:var(--ink)}
+#notes{display:flex;gap:10px;width:100%;margin-top:10px}#notes label{flex:1;font-weight:800}#notes select{display:block;width:100%;min-height:72px;margin-top:6px;border:0;border-radius:24px;background:#fff;color:var(--ink);color-scheme:light;font:400 28px/1.2 var(--t);text-align:center;text-align-last:center;padding:0 10px;cursor:pointer}#notes option{font:500 17px Figtree,system-ui,sans-serif}
 #name{width:100%;margin-top:10px}#nm{width:100%;min-height:72px;border:0;border-radius:24px;background:#fff;color:var(--ink);text-align:center;font:400 30px/1 var(--t);padding:0 16px}#nm::placeholder{color:#2b06148c}
 #crew{flex:1 0 100%;display:grid;gap:8px;margin-bottom:8px}#crew h1{margin:4px 0 6px;color:var(--sun)}
 .who{display:flex;align-items:center;gap:6px;background:#0003;border-radius:20px;padding:8px 8px 8px 16px}.who div{flex:1}.who b{display:block;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.who small{font-size:14px}
@@ -105,6 +107,7 @@ li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-hei
    <ellipse cx="82" cy="112" rx="26" ry="20" fill="#ffd21f" transform="rotate(-30 82 112)"/>
   </g></svg><div id="note" hidden></div></div>
  <form id="name" hidden><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Name" aria-label="Name"></form>
+ <div id="notes" hidden><label>Low<select id="nlo"></select></label><label>High<select id="nhi"></select></label></div>
  <div id="wheel" tabindex="0" role="spinbutton" aria-label="Birth year"></div>
  <div id="acts"></div>
 </main>

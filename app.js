@@ -100,23 +100,33 @@ function skipIt(){
   const kid=now-S.born<=12;if(kid){S.genres=[KIDS];S.clean=true;S.theme=S.lang=''}else if(S.kid){S.genres=[];S.clean=false}
   S.kid=kid;go('done');
 }
+// For people who already know their range, say from using the app on another phone.
+function typeNotes(P){
+  const a=$('nlo'),b=$('nhi'),all=()=>[new Option('–',''),...Array.from({length:HI-LO+1},(_,i)=>new Option(name(LO+i),LO+i))];
+  a.replaceChildren(...all());b.replaceChildren(...all());
+  const done=btn(S.me?.crew?'Join the group':S.me?'Show our duets':'Show me my songs',()=>{S.lo=+a.value;S.hi=+b.value;go('done')},true);
+  a.onchange=b.onchange=()=>{const full=a.value&&b.value,bad=full&&b.value-a.value<5;done.disabled=!full||bad;
+    say(P('What are your notes?'),bad?'Those are too close together. Check the low one is the lower of the two.':'Copy them from your results, like F♯2–G♯4. The low one comes first.')};
+  a.onchange();acts(done);
+}
 function go(step){
   stop();
   // The partner borrows the same screens; afterwards the first singer's details come back.
   if(step==='done'&&S.me?.crew){addCrew(S.hi!=null&&S.lo!=null?{hi:S.hi,lo:S.lo}:{})}
   else if(step==='done'&&S.me){S.mate={born:S.born,hi:S.hi,lo:S.lo};Object.assign(S,S.me);S.me=null;S.duo=true}
   S.step=step;pick=null;if(step==='hi'){if(S.hi!=null&&S.lo!=null)S.past={hi:S.hi,lo:S.lo};S.hi=S.lo=null}save();pose(null);
-  const d=step==='done',y=step==='year',nm=step==='name';$('name').hidden=!nm;$('dots').style.visibility=nm?'hidden':'';
+  const d=step==='done',y=step==='year',nm=step==='name';$('name').hidden=!nm;$('notes').hidden=step!=='type';$('dots').style.visibility=nm?'hidden':'';
   $('app').hidden=d;$('done').hidden=!d;$('wheel').hidden=!y;$('back').hidden=y&&!S.me;
-  $('back').onclick=()=>{if(nm)unname();else if(y&&S.me.crew){S.naming='crew';go('name')}else if(y){Object.assign(S,S.me);S.me=null;go('done')}else go(step==='lo'?'hi':'year')};
+  $('back').onclick=()=>{if(nm)unname();else if(y&&S.me.crew){S.naming='crew';go('name')}else if(y){Object.assign(S,S.me);S.me=null;go('done')}else go(step==='hi'?'year':'hi')};
   const P=S.me?t=>(S.me.crew||'Partner')+', '+t[0].toLowerCase()+t.slice(1):t=>t;
-  [...$('dots').children].forEach((i,n)=>i.classList.toggle('on',n<=['year','hi','lo'].indexOf(step)));
+  [...$('dots').children].forEach((i,n)=>i.classList.toggle('on',n<=(step==='type'?2:['year','hi','lo'].indexOf(step))));
   // Nobody has to sing. Skipping gives songs that suit most voices; in a group it means chorus only.
   const skip=!S.me?[btn('Skip the singing',skipIt)]:S.me.crew?[btn('Just here for the chorus',()=>{S.hi=S.lo=null;go('done')})]:[];
   if(nm)askName();
+  else if(step==='type')typeNotes(P);
   else if(y){say(P('When were you born?'));acts(btn('That’s me',()=>go('hi'),true),...skip);spin(S.born)}
   else if(d){shown=12;page=0;tab='you';results();scrollTo(0,0)}
-  else if(step==='hi'){say(P('Hit your highest note'),'Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),...skip)}
+  else if(step==='hi'){say(P('Hit your highest note'),'Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),btn('I know my notes',()=>go('type')),...skip)}
   else{say(P('Now go low'),'Your lowest comfy note, before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),...skip)}
 }
 
@@ -359,7 +369,7 @@ $('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
 const boot=d=>{let o=d?.step?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(o)Object.assign(S,o);S.born=+S.born||1990;if(!Array.isArray(S.saved))S.saved=[];if(!Array.isArray(S.genres))S.genres=[];if(!Array.isArray(S.crew))S.crew=[];if(!Array.isArray(S.favs))S.favs=[];if(!DB.some(s=>s.themes.includes(S.theme)))S.theme='';if(!DB.some(s=>s.lang===S.lang))S.lang='';
   if(S.step==='name'&&S.naming)return go('name');if(S.step==='name')S.step='done';
-  go(S.step==='done'?'done':S.step==='lo'&&S.hi!=null?'lo':['hi','lo'].includes(S.step)?'hi':'year')};
+  go(S.step==='done'||S.step==='type'?S.step:S.step==='lo'&&S.hi!=null?'lo':['hi','lo'].includes(S.step)?'hi':'year')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.karaokeTest={badScores:()=>fits.filter(x=>!Number.isFinite(x.score)).length,play,choose,ctx:()=>pctx};

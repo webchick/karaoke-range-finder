@@ -4,7 +4,7 @@ Enter your birth year, sing your highest and lowest comfortable notes, and get k
 
 It's a static site: no build step, no server and no accounts. Audio is analysed in the browser and never recorded or uploaded. Your range, setlist and your group's names are saved only in your own browser.
 
-Nobody has to sing: skip it and you get well-known songs that suit most voices. Kids aged 12 and under start on family songs, with explicit ones hidden.
+If you already know your range, say from another phone, you can enter the two notes. Nobody has to sing: skip it and you get well-known songs that suit most voices. Kids aged 12 and under start on family songs, with explicit ones hidden.
 
 Karaoke regulars can add up to three go-to songs each, and picks lean towards songs like them, solo or together. Duet mode and group mode for up to six people also work from one phone.
 
