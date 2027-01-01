@@ -72,7 +72,7 @@ const SONGS = [
 ["Free Fallin'","Tom Petty",1989,"C3","E4",2,"about"],
 ["Friends in Low Places","Garth Brooks",1990,"G2","A4",2,"about"],
 ["Nothing Compares 2 U","Sinéad O'Connor",1990,"A3","F5",1,"sc"],
-["Losing My Religion","R.E.M.",1991,"D3","C4",1,"about"],
+["Losing My Religion","R.E.M.",1991,"G3","B4",1,"about"],
 ["Smells Like Teen Spirit","Nirvana",1991,"F3","A#4",1,"about"],
 ["Achy Breaky Heart","Billy Ray Cyrus",1992,"A2","E4",1,"about"],
 ["I Will Always Love You","Whitney Houston",1992,"F#3","G#5",1,"about"],
@@ -160,8 +160,9 @@ const SONGS = [
 ["Birds of a Feather","Billie Eilish",2024,"A3","D5",1,"sc"]
 ];
 
-// Hard to pull off even when the notes fit: big belts, long held notes, fast runs or falsetto. A judgement call, edit freely.
-const BOSS = new Set(["I Will Always Love You","I Wanna Dance with Somebody","My Heart Will Go On","Respect","Bohemian Rhapsody","Take On Me","Livin' on a Prayer",
+// Demanding for anyone, even when the notes fit: big belts, long held notes, fast runs or falsetto. A judgement call, edit freely.
+// This is only one ingredient: music.js works out how hard each song is for the person singing.
+const TOUGH = new Set(["I Will Always Love You","I Wanna Dance with Somebody","My Heart Will Go On","Respect","Bohemian Rhapsody","Take On Me","Livin' on a Prayer",
 "Don't Stop Believin'","Total Eclipse of the Heart","Unchained Melody","Halo","Crazy in Love","Since U Been Gone","Hello","Let It Go","Golden","Beautiful Things","Lose Control",
 "Tennessee Whiskey","Nothing Compares 2 U","Fallin'","Stayin' Alive","September","Dynamite","Somebody That I Used to Know","Drivers License","Good Luck, Babe!","Shallow","Take Me to Church","Semi-Charmed Life"]);
 

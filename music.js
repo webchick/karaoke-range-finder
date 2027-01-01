@@ -54,20 +54,33 @@ class Tracker{
   }
 }
 
-// Cheapest way to fit a song in lo..hi: original key, a key change, an octave move, or a small stretch.
+// Best way to fit a song in lo..hi: original key, a key change, an octave move, or a small stretch.
+// Once the key is changing anyway, a few more presses are cheap, so it also leaves room at the top.
 function fit(s,lo,hi){
   let best=null;
   for(const oct of[0,-12,12])for(let k=-6;k<=6;k++){
-    const shift=oct+k, over=Math.max(0,lo-(s.lo+shift))+Math.max(0,s.hi+shift-hi);
+    const shift=oct+k,top=hi-s.hi-shift,bottom=s.lo+shift-lo,over=Math.max(0,-top)+Math.max(0,-bottom);
     if(over>2)continue;
-    const cost=Math.abs(k)+(oct?1.5:0)+over*5;
-    if(!best||cost<best.cost)best={oct,k,shift,over,cost};
+    const cost=(k?.6+.4*Math.abs(k):0)+(oct?1.5:0)+over*5+.9*Math.max(0,2-Math.max(0,top))+.5*Math.max(0,1-Math.max(0,bottom));
+    if(!best||cost<best.cost)best={oct,k,shift,over,top,cost};
   }
   return best;
+}
+// How hard a song is for THIS singer, in the suggested key. s.tough marks songs that are demanding for anyone.
+function effort(s,f,lo,hi){
+  const use=(s.hi-s.lo)/(hi-lo),why=[];let n=0;
+  if(f.over){n+=2;why.push(`goes ${f.over===1?'a note':'two notes'} past your range`)}
+  else if(use>=.9){n+=1.25;why.push('uses nearly every note you have')}
+  else if(use>=.75)n+=.5;
+  const top=f.top;if(!f.over)n+=[1.25,.75,.25][top]||0;
+  if(top<=1&&!f.over)why.push('goes right to the top of your range');
+  if(s.hi-s.lo>=19)n+=.5;
+  if(s.tough){n+=1.25;why.push('has big belts, long notes or fast runs')}
+  return {n,level:n>=3?'boss':n<=1?'easy':'mid',why:why.slice(0,2).join(' and ')};
 }
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
   const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
   return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
 }
-if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,know};
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,know};

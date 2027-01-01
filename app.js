@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
-const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,boss:BOSS.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
+const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
 const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[]};
 const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
@@ -126,7 +126,7 @@ const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.i
 function results(){
   const n=S.hi-S.lo;$('rng').textContent=`${name(S.lo)}–${name(S.hi)}`;$('len').textContent=`${(n/12).toFixed(1)} octaves, born ${S.born}`;
   $('redo').replaceChildren(btn('Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
-  fits=DB.map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.025-(x.s.boss?.3:0)-(x.s.hi+x.f.shift>=S.hi?.06:0)})).sort((a,b)=>b.score-a.score);
+  fits=DB.map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.02-x.e.n*.06-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
   S.genres=S.genres.filter(g=>fits.some(x=>x.s.genres.includes(g)));
   genres();deck();chips();list();
   const on=$('genres').querySelector('.on');if(on)$('genres').scrollLeft=on.offsetLeft-$('genres').offsetLeft-20;
@@ -142,24 +142,25 @@ function genres(){
   $('genres').scrollLeft=at;
 }
 function deck(){
-  const g=inGenre(),easy=g.filter(x=>!x.s.boss),picks=(easy.length?easy:g).slice(0,8);
+  const g=inGenre(),easy=g.filter(x=>x.e.level!=='boss'),picks=(easy.length?easy:g).slice(0,8);
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map(({s,f},i)=>{const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
     const k=el('div','key',tag(f));k.append(el('small','',how(f)));const a=link(s);a.textContent='Find the karaoke';
     c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
-function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easiest'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.length||''}`]].map(([id,t])=>{
+function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easy wins'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.length||''}`]].map(([id,t])=>{
   const b=btn(t.trim(),()=>{tab=id;shown=12;chips();list()});if(id===tab)b.className='on';b.setAttribute('aria-pressed',id===tab);return b}))}
 function list(){
   const q=$('q').value.trim().toLowerCase();let r=tab==='set'?fits.slice():inGenre();
   if(tab==='orig')r=r.filter(x=>!x.f.shift&&!x.f.over);if(tab==='set')r=r.filter(x=>S.saved.includes(x.s.id));
-  if(tab==='boss')r=r.filter(x=>x.s.boss);if(tab==='easy')r=r.filter(x=>!x.s.boss).sort((a,b)=>a.s.hi-a.s.lo-b.s.hi+b.s.lo);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
+  if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
   r=r.filter(x=>(x.s.title+' '+x.s.artist).toLowerCase().includes(q));
-  $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels in your range':tab==='orig'?'Nothing fits without a key change':'Too narrow. Sing again, a bit higher and lower';
-  $('songs').replaceChildren(...r.slice(0,shown).map(({s,f})=>{const li=el('li'),d=el('div');
+  $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels for you. Show-off':tab==='orig'?'Nothing fits without a key change':'Too narrow. Sing again, a bit higher and lower';
+  $('songs').replaceChildren(...r.slice(0,shown).map(({s,f,e})=>{const li=el('li'),d=el('div');
     d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',tag(f)+(f.over?', a stretch':'')),el('small','',` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
-    if(s.boss)d.querySelector('b').append(' ',el('em','','Boss level'));li.append(d,link(s),heart(s));return li}));
+    if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,e.level==='boss'?'Boss level for you':'Easy win'));
+    if(e.level==='boss'&&e.why)d.append(el('small','why',e.why[0].toUpperCase()+e.why.slice(1)+'.'));li.append(d,link(s),heart(s));return li}));
   $('more').hidden=r.length<=shown;
   const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
   $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.length} song ranges come from `,a,'. “About” means less certain, so try the chorus first.');
