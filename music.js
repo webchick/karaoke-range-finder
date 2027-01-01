@@ -177,9 +177,19 @@ function groupEffort(s,f){
   if(s.tough&&f.lead.some(x=>x.top<1))return {level:'boss',why:''};
   return {level:!f.k&&!f.over&&f.lead.every(x=>!x.oct)?'great':'mid',why:''};
 }
+// How much a song is like one the singer already loves, 0 to about 1: style, era, artist, energy and how hard you have to sing.
+function alike(s,t){
+  if(s.artist&&t.artist){const who=a=>a.toLowerCase().split(/ & | ft\. | and /);if(who(s.artist).some(a=>who(t.artist).includes(a)))return 1}
+  const g=x=>x.genres.filter(y=>y!=='Kids and family'),a=g(s),b=g(t),both=a.filter(x=>b.includes(x)).length,all=new Set([...a,...b]).size;
+  const style=all?both/all:0,era=Math.exp(-(((s.year-t.year)/8)**2)/2);
+  let r=.45*style+.25*era;
+  if(t.lo==null)return r/.7*.9;  // typed in by hand, so style and era are all there is to go on
+  r+=.1*(!!s.tough===!!t.tough)+.1*(!!s.crowd===!!t.crowd)+.1*Math.exp(-(((s.hi-t.hi)/4)**2)/2);
+  return s.rap===t.rap?r:r*.6;
+}
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
   const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
   return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
 }
-if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,groupFit,cast,groupEffort,know};
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,groupFit,cast,groupEffort,alike,know};

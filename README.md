@@ -4,6 +4,8 @@ Enter your birth year, sing your highest and lowest comfortable notes, and get k
 
 It's a static site: no build step, no server and no accounts. Audio is analysed in the browser and never recorded or uploaded. Your range, setlist and your group's names are saved only in your own browser.
 
+Karaoke regulars can add up to three go-to songs, and solo picks lean towards songs like them. Duet mode and group mode for up to six people also work from one phone.
+
 ## Run it
 
 Browsers only allow the microphone on `https://` or `localhost`:
