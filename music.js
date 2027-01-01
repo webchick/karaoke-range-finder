@@ -86,9 +86,38 @@ function suits(f,e,rap){
   if(rap)return .5;  // rap fits anyone, so it shouldn't crowd out songs that fit this voice
   return .5*Math.exp(-(((e.use-.8)/.22)**2))+(f.shift?0:.35)-(f.oct?.15:0)-.03*Math.abs(f.k)-.12*f.over+(f.top>=1&&f.top<=5?.15:0);
 }
+// Duets: one shared key, while each singer picks their own octave. Singers are {lo,hi}.
+// Songs with parts try both ways round; anything else is sung together.
+function pair(s,A,B){
+  const side=(p,v,k)=>{
+    if(p.rap)return {rap:true,part:p.name,oct:0,k:0,shift:0,over:0,top:12,use:.7,cost:.3};
+    let best=null;
+    for(const oct of[0,-12,12]){
+      const shift=oct+k,top=v.hi-p.hi-shift,bottom=p.lo+shift-v.lo,over=Math.max(0,-top)+Math.max(0,-bottom);if(over>2)continue;
+      const cost=(oct?1.5:0)+Math.max(0,-top)*5+Math.max(0,-bottom)*1.3+.9*Math.max(0,2-Math.max(0,top));
+      if(!best||cost<best.cost)best={part:p.name,oct,k,shift,over,top,use:(p.hi-p.lo)/(v.hi-v.lo),cost};
+    }
+    return best;
+  };
+  const whole={lo:s.lo,hi:s.hi,rap:s.rap},[p,q]=s.parts||[whole,whole];let best=null;
+  for(let k=-6;k<=6;k++)for(const [x,y] of s.parts?[[p,q],[q,p]]:[[p,q]]){
+    if(s.rap&&k)continue;
+    const a=side(x,A,k),b=a&&side(y,B,k);if(!b)continue;
+    const cost=a.cost+b.cost+(k?.6+.4*Math.abs(k):0);
+    if(!best||cost<best.cost)best={a,b,k,oct:0,shift:k||a.oct||b.oct,over:Math.max(a.over,b.over),cost};
+  }
+  return best;
+}
+function pairEffort(s,f){
+  if(s.rap)return s.tough?{level:'boss',why:'Fast, with a lot of words.'}:{level:'mid',why:''};
+  const v=[f.a,f.b],past=Math.max(...v.map(x=>-x.top));
+  if(past>1||(s.tough&&past>=0))return {level:'boss',why:''};
+  if(!f.shift&&past<=0)return {level:'great',why:''};
+  return {level:!s.tough&&!f.over&&v.every(x=>x.top>=2)?'easy':'mid',why:''};
+}
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
   const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
   return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
 }
-if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,know};
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,know};

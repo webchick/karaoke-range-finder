@@ -291,12 +291,40 @@ const SONGS = [
 ["Rapper's Delight","The Sugarhill Gang",1979,"C3","C4",2,"rap"],
 ["HUMBLE.","Kendrick Lamar",2017,"C3","C4",1,"rap"],
 ["Not Like Us","Kendrick Lamar",2024,"C3","C4",1,"rap"],
-["Bodak Yellow","Cardi B",2017,"C3","C4",1,"rap"]
+["Bodak Yellow","Cardi B",2017,"C3","C4",1,"rap"],
+["Islands in the Stream","Kenny Rogers & Dolly Parton",1983,"C3","F4",2,"about"],
+["Don't Go Breaking My Heart","Elton John & Kiki Dee",1976,"G3","G4",2,"about"],
+["Endless Love","Diana Ross & Lionel Richie",1981,"C3","A4",1,"about"],
+["A Whole New World","Peabo Bryson & Regina Belle",1992,"B2","G4",2,"about"],
+["You're the One That I Want","John Travolta & Olivia Newton-John",1978,"A3","E5",2,"about"],
+["Summer Nights","John Travolta & Olivia Newton-John",1978,"C4","D5",2,"about"],
+["Ain't No Mountain High Enough","Marvin Gaye & Tammi Terrell",1967,"B2","D#4",2,"about"],
+["I Got You Babe","Sonny & Cher",1965,"F3","B4",2,"about"],
+["Up Where We Belong","Joe Cocker & Jennifer Warnes",1982,"G2","F4",1,"about"],
+["Jackson","Johnny Cash & June Carter",1967,"G2","A#4",2,"about"],
+["Picture","Kid Rock & Sheryl Crow",2002,"G2","B4",1,"about"],
+["Under Pressure","Queen & David Bowie",1981,"F#3","A5",2,"about"],
+["No Air","Jordin Sparks & Chris Brown",2007,"F3","F5",1,"about"],
+["Need You Now","Lady A",2009,"B3","D5",1,"about"],
+["Just Give Me a Reason","P!nk ft. Nate Ruess",2013,"C4","C5",1,"about"],
+["Señorita","Shawn Mendes & Camila Cabello",2019,"A3","F5",1,"about"],
+["Rewrite the Stars","Zac Efron & Zendaya",2017,"A#2","D5",1,"about"],
+["Nothing's Gonna Stop Us Now","Starship",1987,"G3","D5",2,"about"],
+["Love Is an Open Door","Kristen Bell & Santino Fontana",2013,"A3","F#5",1,"about"],
+["Fairytale of New York","The Pogues ft. Kirsty MacColl",1987,"F3","C5",1,"about"],
+["Stop Draggin' My Heart Around","Stevie Nicks & Tom Petty",1981,"B3","B4",1,"about"],
+["The Boy Is Mine","Brandy & Monica",1998,"G#3","F#4",1,"about"],
+["Lucky","Jason Mraz & Colbie Caillat",2009,"D3","G4",1,"about"],
+["Somethin' Stupid","Frank & Nancy Sinatra",1967,"C#3","D#4",1,"about"],
+["Meant to Be","Bebe Rexha & Florida Georgia Line",2017,"A3","E5",1,"about"]
 ];
 
 // Demanding for anyone, even when the notes fit: big belts, long held notes, fast runs or falsetto. A judgement call, edit freely.
 // This is only one ingredient: music.js works out how hard each song is for the person singing.
 const TOUGH = new Set([
+"Under Pressure",
+"No Air",
+"Nothing's Gonna Stop Us Now",
 "I Will Always Love You",
 "I Wanna Dance with Somebody",
 "My Heart Will Go On",
@@ -351,6 +379,18 @@ const TOUGH = new Set([
 // Genres. A song can be in more than one.
 const GENRES = {
 "Pop": [
+  "Meant to Be",
+  "Lucky",
+  "Nothing's Gonna Stop Us Now",
+  "Rewrite the Stars",
+  "Señorita",
+  "Just Give Me a Reason",
+  "No Air",
+  "I Got You Babe",
+  "You're the One That I Want",
+  "A Whole New World",
+  "Don't Go Breaking My Heart",
+  "Islands in the Stream",
   "I Want to Hold Your Hand",
   "Yesterday",
   "These Boots Are Made for Walkin'",
@@ -493,6 +533,11 @@ const GENRES = {
   "Butter"
 ],
 "Rock": [
+  "Stop Draggin' My Heart Around",
+  "Nothing's Gonna Stop Us Now",
+  "Under Pressure",
+  "Picture",
+  "Up Where We Belong",
   "House of the Rising Sun",
   "I Want to Hold Your Hand",
   "Hey Jude",
@@ -572,6 +617,11 @@ const GENRES = {
   "Stick Season"
 ],
 "Country": [
+  "Meant to Be",
+  "Need You Now",
+  "Picture",
+  "Jackson",
+  "Islands in the Stream",
   "Ring of Fire",
   "Folsom Prison Blues",
   "Take Me Home, Country Roads",
@@ -593,6 +643,10 @@ const GENRES = {
   "Save a Horse (Ride a Cowboy)"
 ],
 "Soul and R&B": [
+  "The Boy Is Mine",
+  "No Air",
+  "Ain't No Mountain High Enough",
+  "Endless Love",
   "Stand by Me",
   "My Girl",
   "Unchained Melody",
@@ -639,6 +693,7 @@ const GENRES = {
   "Thank U, Next"
 ],
 "Disco and dance": [
+  "Don't Go Breaking My Heart",
   "Dancing Queen",
   "Stayin' Alive",
   "I Will Survive",
@@ -792,6 +847,8 @@ const GENRES = {
   "Bodak Yellow"
 ],
 "Folk and acoustic": [
+  "Lucky",
+  "Fairytale of New York",
   "Yesterday",
   "Take Me Home, Country Roads",
   "Landslide",
@@ -809,6 +866,8 @@ const GENRES = {
   "Stick Season"
 ],
 "Oldies and crooners": [
+  "Somethin' Stupid",
+  "I Got You Babe",
   "Blue Moon",
   "Can't Help Falling in Love",
   "Stand by Me",
@@ -824,6 +883,12 @@ const GENRES = {
   "House of the Rising Sun"
 ],
 "Stage and screen": [
+  "Love Is an Open Door",
+  "Rewrite the Stars",
+  "Up Where We Belong",
+  "Summer Nights",
+  "You're the One That I Want",
+  "A Whole New World",
   "Footloose",
   "(I've Had) The Time of My Life",
   "My Heart Will Go On",
@@ -856,8 +921,50 @@ const GENRES = {
 
 // Strong language or very sexual lyrics in the original version. A judgement call, edit freely.
 const EXPLICIT = new Set([
+"Fairytale of New York",
 "Creep","You Oughta Know","I Write Sins Not Tragedies","Bad Romance","Drivers License","Espresso","Vampire","Please Please Please","Stay","Thank U, Next","7 Rings",
 "Truth Hurts","About Damn Time","Say So","Kiss Me More","Starships","Super Bass","Rockstar","All the Stars","God's Plan","Stan","Without Me","The Real Slim Shady","Lose Yourself",
 "Love the Way You Lie","Doo Wop (That Thing)","Hot in Herre","In Da Club","Empire State of Mind","Gold Digger","Ms. Jackson","Yeah!","Low","Thrift Shop","Jump Around","Shoop",
 "Baby Got Back","Gin and Juice","Drop It Like It's Hot","Juicy","California Love","It Was a Good Day","HUMBLE.","Not Like Us","Bodak Yellow"
 ]);
+
+// Duets: who sings what. Each part is [singer, lowest note, highest note], or just [singer] for a rapped part.
+// Part ranges are estimates, because published ranges cover the whole song.
+const DUETS = {
+"Islands in the Stream": [["Kenny","C3","F4"],["Dolly","G3","C5"]],
+"Don't Go Breaking My Heart": [["Elton","F3","A4"],["Kiki","G3","C5"]],
+"Endless Love": [["Lionel","C3","A4"],["Diana","A#3","C5"]],
+"A Whole New World": [["Aladdin","D3","G4"],["Jasmine","A3","D5"]],
+"You're the One That I Want": [["Danny","E3","A4"],["Sandy","A3","E5"]],
+"Summer Nights": [["Danny","D3","A4"],["Sandy","A3","D5"]],
+"Ain't No Mountain High Enough": [["Marvin","D3","G4"],["Tammi","A3","C5"]],
+"I Got You Babe": [["Sonny","F3","F4"],["Cher","F3","B4"]],
+"Up Where We Belong": [["Joe","C3","F4"],["Jennifer","G3","C5"]],
+"Jackson": [["Johnny","G2","C4"],["June","G3","A#4"]],
+"Picture": [["Kid Rock","G2","E4"],["Sheryl","G3","B4"]],
+"Under Pressure": [["Bowie","D3","A4"],["Freddie","F#3","D5"]],
+"No Air": [["Chris","C#3","A#4"],["Jordin","F3","F5"]],
+"Need You Now": [["Charles","B2","G#4"],["Hillary","B3","D5"]],
+"Just Give Me a Reason": [["Nate","G3","C5"],["P!nk","G3","D5"]],
+"Señorita": [["Shawn","A2","A4"],["Camila","A3","E5"]],
+"Rewrite the Stars": [["Zac","A#2","G#4"],["Zendaya","F3","D5"]],
+"Nothing's Gonna Stop Us Now": [["Mickey","F#3","B4"],["Grace","G3","D5"]],
+"Love Is an Open Door": [["Hans","D3","A4"],["Anna","A3","D5"]],
+"Fairytale of New York": [["Shane","C3","E4"],["Kirsty","F3","C5"]],
+"Stop Draggin' My Heart Around": [["Tom","E3","G4"],["Stevie","G3","B4"]],
+"The Boy Is Mine": [["Monica","F3","C5"],["Brandy","G#3","C5"]],
+"Lucky": [["Jason","D3","G4"],["Colbie","G3","C5"]],
+"Somethin' Stupid": [["Frank","A2","D#4"],["Nancy","E3","G#4"]],
+"Meant to Be": [["Tyler","A2","E4"],["Bebe","A3","E5"]],
+"(I've Had) The Time of My Life": [["Bill","A2","F4"],["Jennifer","G3","C5"]],
+"Shallow": [["Bradley","D3","G4"],["Gaga","G3","D5"]],
+"Don't You Want Me": [["Phil","E3","A4"],["Susan","A3","B4"]],
+"Dilemma": [["Nelly"],["Kelly","C4","A#4"]],
+"Empire State of Mind": [["Jay-Z"],["Alicia","A#3","C#5"]],
+"Love the Way You Lie": [["Eminem"],["Rihanna","A#3","D5"]],
+"Gangsta's Paradise": [["Coolio"],["L.V.","G3","F4"]],
+"Somebody That I Used to Know": [["Gotye","D3","C5"],["Kimbra","A3","D5"]],
+"Die with a Smile": [["Bruno","B3","C#5"],["Gaga","G#3","E5"]],
+"APT.": [["Bruno","A#3","C5"],["ROSÉ","A#3","C5"]],
+"See You Again": [["Wiz"],["Charlie","G3","F5"]]
+};

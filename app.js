@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
-const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,rap:src==='rap',explicit:EXPLICIT.has(title),tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
-const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null,clean:false};
+const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,rap:src==='rap',parts:DUETS[title]?.map(([n,a,b])=>a?{name:n,lo:midi(a),hi:midi(b)}:{name:n,rap:true}),explicit:EXPLICIT.has(title),tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
+const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null,clean:false,duo:false,mate:null,me:null};
 const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -95,27 +95,35 @@ function choose(m,sung,noisy){
   say(bad?'Lower, lower!':noisy?'I think I got it':sung?'Nailed it!':'This one?',bad?`That’s ${name(m)} and your high was ${name(S.hi)}. Dig deeper, or redo the high note.`:noisy?`Sounds like ${name(m)}, but it’s loud in here. Tap Hear it to check, or try again somewhere quieter.`:`${name(m)} is your ${hi?'high':'low'} note. Nudge it if it’s off.`);
   pose(m,.3,1);
   const n=d=>()=>choose(Math.min(HI,Math.max(LO,pick+d)));
-  acts(bad?btn('Sing again',listen,true):btn(hi?'Next, my low note':'Show me my songs',()=>{if(hi){S.hi=m;S.lo=null;go('lo')}else{S.lo=m;go('done')}},true),
+  acts(bad?btn('Sing again',listen,true):btn(hi?'Next, my low note':S.me?'Show our duets':'Show me my songs',()=>{if(hi){S.hi=m;S.lo=null;go('lo')}else{S.lo=m;go('done')}},true),
     btn('Hear it',()=>play(pick)),btn('Lower',n(-1)),btn('Higher',n(1)),bad?btn('Redo high',()=>go('hi')):btn('Sing again',listen));
   if(!sung)play(m);
 }
 
 function go(step){
-  stop();S.step=step;pick=null;if(step==='hi'){if(S.hi!=null&&S.lo!=null)S.past={hi:S.hi,lo:S.lo};S.hi=S.lo=null}save();pose(null);
+  stop();
+  // The partner borrows the same screens; afterwards the first singer's details come back.
+  if(step==='done'&&S.me){S.mate={born:S.born,hi:S.hi,lo:S.lo};Object.assign(S,S.me);S.me=null;S.duo=true}
+  S.step=step;pick=null;if(step==='hi'){if(S.hi!=null&&S.lo!=null)S.past={hi:S.hi,lo:S.lo};S.hi=S.lo=null}save();pose(null);
   const d=step==='done',y=step==='year';
-  $('app').hidden=d;$('done').hidden=!d;$('wheel').hidden=!y;$('back').hidden=y;$('keys').hidden=y||!piano;
-  $('back').onclick=()=>go(step==='lo'?'hi':'year');
+  $('app').hidden=d;$('done').hidden=!d;$('wheel').hidden=!y;$('back').hidden=y&&!S.me;$('keys').hidden=y||!piano;
+  $('back').onclick=()=>{if(y){Object.assign(S,S.me);S.me=null;go('done')}else go(step==='lo'?'hi':'year')};
+  const P=S.me?t=>'Partner, '+t[0].toLowerCase()+t.slice(1):t=>t;
   [...$('dots').children].forEach((i,n)=>i.classList.toggle('on',n<=['year','hi','lo'].indexOf(step)));
   const pn=()=>btn(piano?'Hide piano':'No mic?',()=>{piano=!piano;go(S.step)});
-  if(y){say('When were you born?');acts(btn('That’s me',()=>go('hi'),true));spin(S.born)}
+  if(y){say(P('When were you born?'));acts(btn('That’s me',()=>go('hi'),true));spin(S.born)}
   else if(d){shown=12;page=0;tab='you';results();scrollTo(0,0)}
-  else if(step==='hi'){say('Hit your highest note','Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),pn())}
-  else{say('Now go low','Your lowest comfy note, before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),pn())}
+  else if(step==='hi'){say(P('Hit your highest note'),'Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),pn())}
+  else{say(P('Now go low'),'Your lowest comfy note, before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),pn())}
 }
 
 const sg=n=>`${n>0?'+':'−'}${Math.abs(n)}`;
 const tag=f=>[f.oct?(f.oct<0?'Octave down':'Octave up'):'',f.k?'Key '+sg(f.k):''].filter(Boolean).join(', ')||'Original key';
 const how=f=>[f.k?`Press key-${f.k<0?'down':'up'} ${Math.abs(f.k)===1?'once':Math.abs(f.k)===2?'twice':Math.abs(f.k)+' times'}.`:'',f.oct?`Sing it an octave ${f.oct<0?'lower':'higher'}.`:'',f.over?'One note is a stretch.':''].filter(Boolean).join(' ')||'Fits you as is. Just sing.';
+// Duet instructions: who takes which part, or how to sing it together.
+const ROLE=(f,who)=>`${who}: ${f.part?f.part+(f.rap?'’s rap':'’s part'):'sing it'}${f.oct?`${f.part?',':''} an octave ${f.oct<0?'lower':'higher'}`:f.part?'':' as written'}${f.over?' (a stretch)':''}.`;
+const both=(s,f)=>s.rap?'Trade verses. Any voices work.':!f.a.part&&!f.a.oct&&!f.b.oct&&!f.over?'Sing it together as written.':ROLE(f.a,'You')+' '+ROLE(f.b,'Partner');
+const press=f=>f.k?how({k:f.k})+' ':'';
 const link=s=>{const a=el('a','','Find it');a.target='_blank';a.rel='noopener';a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(`${s.title} ${s.artist} karaoke`);a.setAttribute('aria-label',`Find ${s.title} karaoke on YouTube`);return a};
 function heart(s){const b=btn('',()=>{S.saved=S.saved.includes(s.id)?S.saved.filter(x=>x!==s.id):[...S.saved,s.id];save();
     for(const h of document.querySelectorAll('.sv'))h.setAttribute('aria-pressed',S.saved.includes(h.dataset.id));chips();if(tab==='set')list()});
@@ -123,13 +131,22 @@ function heart(s){const b=btn('',()=>{S.saved=S.saved.includes(s.id)?S.saved.fil
   b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.500 2.500 12 2.500 8.300 2.500 5.400 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.900 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200Z"/></svg>';return b}
 let fits=[],page=0;
 const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.includes(g)));
+const startMate=()=>{S.me={born:S.born,hi:S.hi,lo:S.lo,past:S.past};S.hi=S.lo=S.past=null;go('year')};
 function results(){
+  const duo=S.duo=!!(S.duo&&S.mate);if(!duo&&tab==='parts')tab='you';
   const n=S.hi-S.lo;$('rng').textContent=`${name(S.lo)}–${name(S.hi)}`;$('len').textContent=`${(n/12).toFixed(1)} octaves, born ${S.born}`;
   $('clean').setAttribute('aria-checked',!!S.clean);
   $('redo').replaceChildren(btn('Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
+  $('mate').hidden=!duo;$('who').textContent=duo?'You':'Your voice';$('top').firstElementChild.textContent=duo?'Sing these together':'Sing these tonight';
+  const duet=(t,f)=>btn(t,f,true),solo=on=>()=>{S.duo=on;go('done')};
+  if(duo){const m=S.mate;$('mrng').textContent=`${name(m.lo)}–${name(m.hi)}`;$('mlen').textContent=`${((m.hi-m.lo)/12).toFixed(1)} octaves, born ${m.born}`;
+    $('redo').replaceChildren(btn('Back to solo',solo(false)),btn('New partner',startMate))}
+  else $('redo').prepend(S.mate?duet('Back to duet',solo(true)):duet('Sing a duet',startMate));
   // A noisy room can shrink a range, so offer the earlier one back. Swapping keeps both.
-  const p=S.past;if(p&&(p.lo<=S.lo-3||p.hi>=S.hi+3))$('redo').append(' ',btn(`Use earlier ${name(p.lo)}–${name(p.hi)}`,()=>{S.past={hi:S.hi,lo:S.lo};S.hi=p.hi;S.lo=p.lo;go('done')}));
-  fits=DB.filter(s=>!S.clean||!s.explicit).map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:.6*know(x.s,S.born)+.5*suits(x.f,x.e,x.s.rap)-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
+  const p=S.past;if(!duo&&p&&(p.lo<=S.lo-3||p.hi>=S.hi+3))$('redo').append(' ',btn(`Use earlier ${name(p.lo)}–${name(p.hi)}`,()=>{S.past={hi:S.hi,lo:S.lo};S.hi=p.hi;S.lo=p.lo;go('done')}));
+  const db=DB.filter(s=>!S.clean||!s.explicit);
+  if(duo)fits=db.map(s=>({s,f:pair(s,S,S.mate)})).filter(x=>x.f).map(x=>({...x,e:pairEffort(x.s,x.f)})).map(x=>({...x,score:.3*(know(x.s,S.born)+know(x.s,S.mate.born))+.25*(suits(x.f.a,x.f.a,x.s.rap)+suits(x.f.b,x.f.b,x.s.rap))+(x.s.parts?.35:0)-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
+  else fits=db.map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:.6*know(x.s,S.born)+.5*suits(x.f,x.e,x.s.rap)-(x.e.level==='boss'?.1:0)-(x.s.parts&&x.s.artist.includes(' & ')?.25:0)})).sort((a,b)=>b.score-a.score);
   S.genres=S.genres.filter(g=>fits.some(x=>x.s.genres.includes(g)));
   genres();deck();chips();list();
   const on=$('genres').querySelector('.on');if(on)$('genres').scrollLeft=on.offsetLeft-$('genres').offsetLeft-20;
@@ -149,26 +166,27 @@ function deck(){
   $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map(({s,f},i)=>{const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
-    const k=el('div','key',s.rap?'Mostly rapped':tag(f));k.append(el('small','',s.rap?'Any voice works. It’s all about the flow.':how(f)));const a=link(s);a.textContent='Find the karaoke';
+    const k=el('div','key',s.rap?'Mostly rapped':tag(f));k.append(el('small','',f.a?press(f)+both(s,f):s.rap?'Any voice works. It’s all about the flow.':how(f)));const a=link(s);a.textContent='Find the karaoke';
     c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
-function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easy wins'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>!S.clean||!DB.find(s=>s.id===i)?.explicit).length||''}`]].map(([id,t])=>{
+function chips(){$('chips').replaceChildren(...[['you',S.duo?'For you two':'For you'],...(S.duo?[['parts','Real duets']]:[]),['orig','Original key'],['easy','Easy wins'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>!S.clean||!DB.find(s=>s.id===i)?.explicit).length||''}`]].map(([id,t])=>{
   const b=btn(t.trim(),()=>{tab=id;shown=12;chips();list()});if(id===tab)b.className='on';b.setAttribute('aria-pressed',id===tab);return b}))}
 function list(){
   const q=$('q').value.trim().toLowerCase();let r=tab==='set'?fits.slice():inGenre();
   if(tab==='orig')r=r.filter(x=>!x.f.shift&&!x.f.over);if(tab==='set')r=r.filter(x=>S.saved.includes(x.s.id));
-  if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
+  if(tab==='parts')r=r.filter(x=>x.s.parts);if(tab==='boss'||tab==='easy')r=r.filter(x=>x.e.level===tab);if(tab==='old')r.sort((a,b)=>a.s.year-b.s.year);
   r=r.filter(x=>(x.s.title+' '+x.s.artist).toLowerCase().includes(q));
-  $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels for you. Show-off':tab==='orig'?'Nothing fits without a key change':'Too narrow. Sing again, a bit higher and lower';
+  $('count').textContent=r.length?`${r.length} ${S.genres.length===1&&tab!=='set'?S.genres[0]+' ':''}${tab==='set'?'on your setlist':r.length===1?'song fits':'songs fit'}${S.duo&&tab!=='set'?' you both':''}`:q?'No matches':S.genres.length&&tab!=='you'&&tab!=='set'?`No ${S.genres.join(' or ')} here`:tab==='parts'?'No real duets fit you both':tab==='set'?'Tap a heart to start your setlist':tab==='boss'?'No boss levels for you. Show-off':tab==='orig'?'Nothing fits without a key change':S.duo?'Nothing fits you both. Try a new partner':'Too narrow. Sing again, a bit higher and lower';
   $('songs').replaceChildren(...r.slice(0,shown).map(({s,f,e})=>{const li=el('li'),d=el('div');
-    d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',s.rap?'Mostly rapped':tag(f)+(f.over?', a stretch':'')),el('small','',s.rap?' · any voice':` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
+    d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',s.rap?'Mostly rapped':tag(f)+(f.over&&!f.a?', a stretch':'')),el('small','',f.a&&s.parts?'':s.rap?' · any voice':` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
+    if(f.a)d.append(el('small','why',both(s,f)));if(s.parts)d.querySelector('b').append(' ',el('em','duo','Duet'));
     if(s.explicit)d.querySelector('b').append(' ',el('em','x','Explicit'));
-    if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,{boss:'Boss level for you',great:'Great fit',easy:'Easy win'}[e.level]));
+    if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,{boss:S.duo?'Boss level':'Boss level for you',great:'Great fit',easy:'Easy win'}[e.level]));
     if(e.level==='boss'&&e.why)d.append(el('small','why',e.why));li.append(d,link(s),heart(s));return li}));
   $('more').hidden=r.length<=shown;
   const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
-  $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.filter(s=>!s.rap).length} sung songs’ ranges come from `,a,'. “About” means less certain, so try the chorus first.');
+  $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.filter(s=>!s.rap).length} sung songs’ ranges come from `,a,'. “About” means less certain, so try the chorus first.'+(S.duo?' Who sings what in a duet is estimated too.':''));
 }
 $('clean').onclick=()=>{S.clean=!S.clean;shown=12;page=0;save();results()};
 $('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
