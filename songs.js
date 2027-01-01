@@ -1839,3 +1839,20 @@ const DRAG = {
 "House of the Rising Sun": "long organ solo",
 "I Ran (So Far Away)": "long guitar breaks"
 };
+
+// Songs that split between three or more people. Same format as DUETS: no notes means rapped or spoken.
+// Written from memory and estimated, like the duet parts.
+const TEAM = {
+"Wannabe": [["the verses","A#3","C5"],["the answers","A#3","C5"],["the rap"]],
+"I Want It That Way": [["first verse","E3","F#4"],["second verse","E3","F#4"],["the big bridge","F#3","B4"]],
+"Bye Bye Bye": [["first verse","G3","A#4"],["second verse","G3","A#4"],["the high bits","A#3","C#5"]],
+"No Scrubs": [["the verses","F#3","B4"],["the high bits","G#3","C#5"],["the rap"]],
+"Waterfalls": [["the verses","G3","G4"],["the high bits","A#3","C5"],["the rap"]],
+"Love Shack": [["the talky bits"],["the high lines","G3","D#5"],["the low harmony","G3","A4"]],
+"We Don't Talk About Bruno": [["Pepa","A3","C5"],["Félix","F3","A4"],["Dolores, whispering"],["Isabela","C4","C5"]],
+"Where Is the Love?": [["the first rap"],["the second rap"],["the sung hook","A3","C5"]],
+"I Gotta Feeling": [["the main tune","C3","G4"],["the high bits","G3","A4"],["the rap"]],
+"Hakuna Matata": [["Timon","E3","E4"],["Pumbaa","C3","C4"],["Simba","E3","E4"]],
+"Yeah!": [["Usher","A#3","A#4"],["the Ludacris rap"],["all Lil Jon’s yelling"]],
+"Bohemian Rhapsody": [["the ballad","A#2","A#4"],["the low opera","A#2","F4"],["the high Galileos","A#3","A#5"]]
+};

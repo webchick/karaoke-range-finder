@@ -70,6 +70,11 @@ li .k{display:inline-block;font-weight:800;font-size:14px;color:#b50d27}
 li em{font:800 13px/1 Figtree,sans-serif;background:var(--ink);color:var(--sun);padding:4px 9px;border-radius:99px;display:inline-block;white-space:nowrap}
 li em.x{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px}.card .x{align-self:flex-start;margin-top:10px;font:800 13px/1 Figtree,sans-serif;padding:5px 10px;border-radius:99px;box-shadow:inset 0 0 0 1.5px}
 #top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block:24px 14px}#top h2{margin:0}#top button{min-height:44px;padding:0 16px;flex:none}li em.great{background:#ff9cc0;color:var(--ink)}
+#name{width:100%;margin-top:10px}#nm{width:100%;min-height:72px;border:0;border-radius:24px;background:#fff;color:var(--ink);text-align:center;font:400 30px/1 var(--t);padding:0 16px}#nm::placeholder{color:#2b06148c}
+#crew{flex:1 0 100%;display:grid;gap:8px;margin-bottom:8px}#crew h1{margin:4px 0 6px;color:var(--sun)}
+.who{display:flex;align-items:center;gap:6px;background:#0003;border-radius:20px;padding:8px 8px 8px 16px}.who div{flex:1}.who b{display:block;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.who small{font-size:14px}
+.who button{min-height:44px;min-width:44px;padding:0 13px;font-size:15px;flex:none}.who button[aria-pressed=true]{background:var(--sun);color:var(--ink)}.who.out div{opacity:.65}
+#top:has(#mix:not([hidden])){flex-wrap:wrap}#top:has(#mix:not([hidden])) h2{flex:1 0 100%}
 li em.duo{background:#1746d1;color:#fff}
 li em.star{background:#ff8a3c;color:var(--ink)}
 li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-height:1.3;margin-top:2px}
@@ -94,15 +99,16 @@ li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-hei
    <g transform="translate(92 96) rotate(-38)"><path d="M-15 12H15L10 96H-10Z" fill="#2b0614"/><rect x="-22" y="2" width="44" height="14" rx="6" fill="#8d8792"/><circle cy="-20" r="29" fill="#d9d5dc"/><path d="M-27-10A29 29 0 0 0 29-20 32 32 0 0 1-27-10Z" fill="#9d97a3"/><path d="M-24-32H24M-28-18H28M-12-45V6M8-47V7" stroke="#9d97a3" stroke-width="3"/></g>
    <ellipse cx="82" cy="112" rx="26" ry="20" fill="#ffd21f" transform="rotate(-30 82 112)"/>
   </g></svg><div id="note" hidden></div></div>
+ <form id="name" hidden><input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Name" aria-label="Name"></form>
  <div id="wheel" tabindex="0" role="spinbutton" aria-label="Birth year"></div>
  <div id="keys" hidden></div>
  <div id="acts"></div>
 </main>
 <section id="done" hidden>
- <div id="me"><div><p id="who">Your voice</p><div class="big" id="rng"></div><p id="len"></p></div><div id="mate" hidden><p>Partner</p><div class="big" id="mrng"></div><p id="mlen"></p></div><div id="redo"></div></div>
+ <div id="me"><div id="solo"><p id="who">Your voice</p><div class="big" id="rng"></div><p id="len"></p></div><div id="mate" hidden><p>Partner</p><div class="big" id="mrng"></div><p id="mlen"></p></div><div id="crew" hidden></div><div id="redo"></div></div>
  <h2 id="gh">What’s your vibe?</h2><div id="genres" role="group" aria-labelledby="gh"></div>
  <button id="clean" role="switch" aria-checked="false"><i></i>Hide explicit songs</button>
- <div id="top"><h2>Sing these tonight</h2><button id="reroll">More picks</button></div><div id="deck" tabindex="0" aria-label="Top picks"></div>
+ <div id="top"><h2>Sing these tonight</h2><button id="mix" hidden>Shuffle parts</button><button id="reroll">More picks</button></div><div id="deck" tabindex="0" aria-label="Top picks"></div>
  <h2 id="count"></h2><div id="chips"></div>
  <input id="q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists">
  <ul id="songs"></ul><button id="more">Show more</button>

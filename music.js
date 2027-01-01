@@ -115,9 +115,71 @@ function pairEffort(s,f){
   if(!f.shift&&past<=0)return {level:'great',why:''};
   return {level:!s.tough&&!f.over&&v.every(x=>x.top>=2)?'easy':'mid',why:''};
 }
+// Groups: one shared key. A song works if somebody can lead it (or every part has a singer); the rest join the chorus.
+// crew is [{lo,hi,rap}]; people without lo/hi are only here for the chorus.
+function seat(p,v,k){
+  if(v.lo==null)return null;let best=null;
+  for(const oct of[0,-12,12]){
+    const shift=oct+k,top=v.hi-p.hi-shift,bottom=p.lo+shift-v.lo,over=Math.max(0,-top)+Math.max(0,-bottom);if(over>2)continue;
+    const cost=(oct?1.5:0)+Math.max(0,-top)*5+Math.max(0,-bottom)*1.3+.9*Math.max(0,2-Math.max(0,top));
+    if(!best||cost<best.cost)best={oct,k,shift,over,top,use:(p.hi-p.lo)/(v.hi-v.lo),cost};
+  }
+  return best;
+}
+function groupFit(s,crew){
+  const end=(k,whole,parts)=>{
+    const sung=parts?parts.map(r=>r.filter(Boolean)).filter(r=>r.length):[whole.filter(Boolean)];
+    const lead=sung.map(r=>r.reduce((a,b)=>b.cost<a.cost?b:a));
+    return {group:true,k,oct:0,shift:k,over:Math.max(0,...lead.map(x=>x.over)),whole,parts,lead,share:whole.filter(Boolean).length/crew.length};
+  };
+  if(s.rap)return end(0,crew.map(()=>null),[]);
+  for(const parts of[s.team||s.parts,null]){
+    if(parts===undefined)continue;let best=null,low=1/0;
+    for(let k=-6;k<=6;k++){
+      const whole=crew.map(v=>seat(s,v,k)),rows=parts&&parts.map(p=>p.rap?[]:crew.map(v=>seat(p,v,k)));
+      if(parts?rows.some((r,i)=>!parts[i].rap&&!r.some(Boolean)):!whole.some(Boolean))continue;
+      const cost=(k?.6+.4*Math.abs(k):0)+(parts?rows.reduce((t,r)=>t+(r.length?Math.min(...r.filter(Boolean).map(x=>x.cost)):0),0):crew.reduce((t,v,i)=>t+(v.lo==null?0:whole[i]?Math.min(6,whole[i].cost):7),0));
+      if(cost<low){low=cost;best=end(k,whole,rows)}
+    }
+    if(best)return best;
+  }
+  return null;
+}
+// Hand out the jobs. load[i] counts how often person i has had the spotlight, so leads get shared; luck(i,j) is 0 to 1.
+function cast(s,f,crew,load,luck){
+  const n=crew.length,least=Math.min(...load),turn=i=>(load[i]-least)*2.5,jobs=crew.map(()=>[]),rapper=crew.some(v=>v.rap);
+  const wants=(i,j)=>turn(i)*(crew[i].rap?0:1)+luck(i,j)*12+(crew[i].rap?-20:0)+(crew[i].lo==null?6:0);
+  const parts=f.parts&&!s.rap?s.team||s.parts:null;
+  if(s.rap){
+    const pool=crew.map((_,i)=>i).filter(i=>!rapper||crew[i].rap).sort((a,b)=>wants(a,0)-wants(b,0));
+    for(const i of pool.slice(0,2))jobs[i].push({job:'lead'});
+  }else if(parts){
+    // Few parts and few people, so try every way round. Doubling up is a last resort.
+    let best=null,low=1/0;const pick=[];
+    const go=(j,c)=>{
+      if(c>=low)return;if(j===parts.length){low=c;best=[...pick];return}
+      for(let i=0;i<n;i++){
+        const x=parts[j].rap?{cost:0}:f.parts[j][i];if(!x)continue;
+        const again=pick.slice(0,j).filter(q=>q===i).length;pick[j]=i;
+        go(j+1,c+again*50+60+(parts[j].rap?wants(i,j):x.cost*1.5+turn(i)+luck(i,j)*12));
+      }
+    };
+    go(0,0);best.forEach((i,j)=>jobs[i].push({job:'part',part:parts[j],...(f.parts[j][i]||{oct:0,over:0})}));
+  }else{
+    const pool=crew.map((_,i)=>i).filter(i=>f.whole[i]).sort((a,b)=>f.whole[a].cost*1.2+turn(a)+luck(a,0)*12-(f.whole[b].cost*1.2+turn(b)+luck(b,0)*12));
+    for(const i of pool.slice(0,2))jobs[i].push({job:'lead',...f.whole[i]});
+  }
+  jobs.forEach((x,i)=>{if(x.length)load[i]++;else x.push({job:'chorus',oct:f.whole[i]?.oct||0,over:0})});
+  return jobs;
+}
+function groupEffort(s,f){
+  if(s.rap)return s.tough?{level:'boss',why:'Fast, with a lot of words.'}:{level:'mid',why:''};
+  if(s.tough&&f.lead.some(x=>x.top<1))return {level:'boss',why:''};
+  return {level:!f.k&&!f.over&&f.lead.every(x=>!x.oct)?'great':'mid',why:''};
+}
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
   const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
   return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
 }
-if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,know};
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,groupFit,cast,groupEffort,know};
