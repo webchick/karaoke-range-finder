@@ -41,6 +41,8 @@ For a duet, add the parts to `DUETS`. Both singers share one key, and each can m
 
 For a song that splits three or more ways, add the parts to `TEAM`. Other songs get one or two leads from whoever fits, and everyone else joins the chorus.
 
+If a song isn't mainly in English, add it to `LANG`. Add songs to `THEMES` for theme nights; decades are automatic.
+
 Every song needs a length in `LENGTHS`, in seconds. Then, if they apply, add it to `PARTY` (fun and singable), `CALL` (the crowd answers back) and `DRAG` (long breaks or outros, or very repetitive).
 
 ## Song data

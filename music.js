@@ -180,7 +180,7 @@ function groupEffort(s,f){
 }
 // How much a song is like one the singer already loves, 0 to about 1: style, era, artist, energy and how hard you have to sing.
 function alike(s,t){
-  let same=0;if(s.artist&&t.artist){const who=a=>a.toLowerCase().split(/ & | ft\. | and /);if(who(s.artist).some(a=>who(t.artist).includes(a)))same=.25}
+  let same=s.lang&&s.lang===t.lang?.25:0;if(s.artist&&t.artist){const who=a=>a.toLowerCase().split(/ & | ft\. | and /);if(who(s.artist).some(a=>who(t.artist).includes(a)))same+=.25}
   const g=x=>x.genres.filter(y=>y!=='Kids and family'),a=g(s),b=g(t),both=a.filter(x=>b.includes(x)).length,all=new Set([...a,...b]).size;
   const style=all?both/all:0,era=Math.exp(-(((s.year-t.year)/8)**2)/2);
   let r=.45*style+.25*era;
