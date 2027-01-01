@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
-const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,secs:LENGTHS[title],call:CALL[title],drag:DRAG[title],crowd:PARTY.has(title)&&LENGTHS[title]<240&&!DRAG[title],rap:src==='rap',parts:DUETS[title]?.map(([n,a,b])=>a?{name:n,lo:midi(a),hi:midi(b)}:{name:n,rap:true}),explicit:EXPLICIT.has(title),tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
+const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,secs:LENGTHS[title],call:CALL[title],drag:DRAG[title],crowd:PARTY.has(title)&&LENGTHS[title]<=255&&!DRAG[title],rap:src==='rap',parts:DUETS[title]?.map(([n,a,b])=>a?{name:n,lo:midi(a),hi:midi(b)}:{name:n,rap:true}),explicit:EXPLICIT.has(title),tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
 const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null,clean:false,duo:false,mate:null,me:null};
 const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
@@ -131,10 +131,16 @@ function heart(s){const b=btn('',()=>{S.saved=S.saved.includes(s.id)?S.saved.fil
   b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.500 2.500 12 2.500 8.300 2.500 5.400 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.900 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200Z"/></svg>';return b}
 let fits=[],page=0;
 // Good karaoke beats a merely good fit: fun, short, no dead air, and the room joins in.
-const stage=s=>(s.crowd?.5:0)+(s.call?.1:0)-(s.drag?.2:0)-(s.secs>=240?.1:0);
+const stage=s=>(s.crowd?.5:0)+(s.call?.1:0)-(s.drag?.2:0)-(s.secs>255?.1:0);
 const mins=s=>`${Math.floor(s.secs/60)}:${String(s.secs%60).padStart(2,'0')}`;
 const star=()=>el('em','star','★ Crowd joins in');
-const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.includes(g)));
+// For a family crowd, what the kids know matters more than what the singer grew up with.
+const grown=s=>S.duo?.3*(know(s,S.born)+know(s,S.mate.born)):.6*know(s,S.born);
+const inGenre=()=>{const r=fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.includes(g)));
+  const fam=S.genres.includes('Kids and family');if(S.genres.length&&!fam)return r;
+  // With no genre picked, film songs the kids love step back so they don't take over a grown-up night.
+  const less=s=>fam?.7*grown(s):s.genres.includes('Kids and family')&&s.genres.includes('Stage and screen')?.25:0;
+  return r.map(x=>({x,v:x.score-less(x.s)})).sort((a,b)=>b.v-a.v).map(o=>o.x)};
 const startMate=()=>{S.me={born:S.born,hi:S.hi,lo:S.lo,past:S.past};S.hi=S.lo=S.past=null;go('year')};
 function results(){
   const duo=S.duo=!!(S.duo&&S.mate);if(!duo&&tab==='parts')tab='you';
