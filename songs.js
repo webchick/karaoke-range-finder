@@ -303,7 +303,6 @@ const TOUGH = new Set([
 "Respect",
 "Bohemian Rhapsody",
 "Take On Me",
-"Livin' on a Prayer",
 "Don't Stop Believin'",
 "Total Eclipse of the Heart",
 "Unchained Melody",

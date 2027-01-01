@@ -108,7 +108,7 @@ function go(step){
   [...$('dots').children].forEach((i,n)=>i.classList.toggle('on',n<=['year','hi','lo'].indexOf(step)));
   const pn=()=>btn(piano?'Hide piano':'No mic?',()=>{piano=!piano;go(S.step)});
   if(y){say('When were you born?');acts(btn('That’s me',()=>go('hi'),true));spin(S.born)}
-  else if(d){shown=12;tab='you';results();scrollTo(0,0)}
+  else if(d){shown=12;page=0;tab='you';results();scrollTo(0,0)}
   else if(step==='hi'){say('Hit your highest note','Comfy high, not glass-shattering. Hold the phone close if it’s loud in there.');acts(btn('Sing it',listen,true),pn())}
   else{say('Now go low','Your lowest comfy note, before it turns to gravel. Mic close!');acts(btn('Sing it',listen,true),pn())}
 }
@@ -121,7 +121,7 @@ function heart(s){const b=btn('',()=>{S.saved=S.saved.includes(s.id)?S.saved.fil
     for(const h of document.querySelectorAll('.sv'))h.setAttribute('aria-pressed',S.saved.includes(h.dataset.id));chips();if(tab==='set')list()});
   b.className='sv';b.dataset.id=s.id;b.setAttribute('aria-label','Save '+s.title+' to setlist');b.setAttribute('aria-pressed',S.saved.includes(s.id));
   b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.500 2.500 12 2.500 8.300 2.500 5.400 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.900 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200Z"/></svg>';return b}
-let fits=[];
+let fits=[],page=0;
 const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.includes(g)));
 function results(){
   const n=S.hi-S.lo;$('rng').textContent=`${name(S.lo)}–${name(S.hi)}`;$('len').textContent=`${(n/12).toFixed(1)} octaves, born ${S.born}`;
@@ -129,7 +129,7 @@ function results(){
   $('redo').replaceChildren(btn('Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
   // A noisy room can shrink a range, so offer the earlier one back. Swapping keeps both.
   const p=S.past;if(p&&(p.lo<=S.lo-3||p.hi>=S.hi+3))$('redo').append(' ',btn(`Use earlier ${name(p.lo)}–${name(p.hi)}`,()=>{S.past={hi:S.hi,lo:S.lo};S.hi=p.hi;S.lo=p.lo;go('done')}));
-  fits=DB.filter(s=>!S.clean||!s.explicit).map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.02-x.e.n*.06-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
+  fits=DB.filter(s=>!S.clean||!s.explicit).map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:.6*know(x.s,S.born)+.5*suits(x.f,x.e,x.s.rap)-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
   S.genres=S.genres.filter(g=>fits.some(x=>x.s.genres.includes(g)));
   genres();deck();chips();list();
   const on=$('genres').querySelector('.on');if(on)$('genres').scrollLeft=on.offsetLeft-$('genres').offsetLeft-20;
@@ -140,12 +140,13 @@ function genres(){
   $('genres').replaceChildren(...['',...Object.keys(GENRES)].map(g=>{
     const n=g?fits.filter(x=>x.s.genres.includes(g)).length:fits.length;if(!n)return null;
     const on=g?S.genres.includes(g):!S.genres.length;
-    const b=btn(g||'All genres',()=>{S.genres=!g?[]:on?S.genres.filter(x=>x!==g):[...S.genres,g];shown=12;save();genres();deck();list()});
+    const b=btn(g||'All genres',()=>{S.genres=!g?[]:on?S.genres.filter(x=>x!==g):[...S.genres,g];shown=12;page=0;save();genres();deck();list()});
     b.append(' ',el('small','',n));if(on)b.className='on';b.setAttribute('aria-pressed',on);return b}).filter(Boolean));
   $('genres').scrollLeft=at;
 }
 function deck(){
-  const g=inGenre(),easy=g.filter(x=>x.e.level!=='boss'),picks=(easy.length?easy:g).slice(0,8);
+  const g=inGenre(),easy=g.filter(x=>x.e.level!=='boss'),pool=easy.length?easy:g,picks=pool.slice(page*8,page*8+8);
+  $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map(({s,f},i)=>{const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
     const k=el('div','key',s.rap?'Mostly rapped':tag(f));k.append(el('small','',s.rap?'Any voice works. It’s all about the flow.':how(f)));const a=link(s);a.textContent='Find the karaoke';
@@ -163,13 +164,13 @@ function list(){
   $('songs').replaceChildren(...r.slice(0,shown).map(({s,f,e})=>{const li=el('li'),d=el('div');
     d.append(el('b','',s.title),el('small','',`${s.artist}, ${s.year}`),el('br'),el('span','k',s.rap?'Mostly rapped':tag(f)+(f.over?', a stretch':'')),el('small','',s.rap?' · any voice':` · ${s.src==='about'?'about ':''}${name(s.lo)}–${name(s.hi)}`));
     if(s.explicit)d.querySelector('b').append(' ',el('em','x','Explicit'));
-    if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,e.level==='boss'?'Boss level for you':'Easy win'));
-    if(e.level==='boss'&&e.why)d.append(el('small','why',e.why[0].toUpperCase()+e.why.slice(1)+'.'));li.append(d,link(s),heart(s));return li}));
+    if(e.level!=='mid')d.querySelector('b').append(' ',el('em',e.level,{boss:'Boss level for you',great:'Great fit',easy:'Easy win'}[e.level]));
+    if(e.level==='boss'&&e.why)d.append(el('small','why',e.why));li.append(d,link(s),heart(s));return li}));
   $('more').hidden=r.length<=shown;
   const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
   $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.filter(s=>!s.rap).length} sung songs’ ranges come from `,a,'. “About” means less certain, so try the chorus first.');
 }
-$('clean').onclick=()=>{S.clean=!S.clean;shown=12;save();results()};
+$('clean').onclick=()=>{S.clean=!S.clean;shown=12;page=0;save();results()};
 $('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
 
 const boot=d=>{let o=d?.step?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}

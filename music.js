@@ -63,27 +63,32 @@ function fit(s,lo,hi){
   for(const oct of[0,-12,12])for(let k=-6;k<=6;k++){
     const shift=oct+k,top=hi-s.hi-shift,bottom=s.lo+shift-lo,over=Math.max(0,-top)+Math.max(0,-bottom);
     if(over>2)continue;
-    const cost=(k?.6+.4*Math.abs(k):0)+(oct?1.5:0)+over*5+.9*Math.max(0,2-Math.max(0,top))+.5*Math.max(0,1-Math.max(0,bottom));
+    const cost=(k?.6+.4*Math.abs(k):0)+(oct?1.5:0)+Math.max(0,-top)*5+Math.max(0,-bottom)*1.3+.9*Math.max(0,2-Math.max(0,top))+.5*Math.max(0,1-Math.max(0,bottom));
     if(!best||cost<best.cost)best={oct,k,shift,over,top,cost};
   }
   return best;
 }
-// How hard a song is for THIS singer, in the suggested key. s.tough marks songs that are demanding for anyone.
+// How a song sits for THIS singer, in the suggested key. lo..hi is the range they find comfortable, so a song
+// inside it is never a boss on range alone. s.tough marks songs that are demanding for anyone.
+//   boss:  the tough stuff lands on or above their top note
+//   great: original key and makes good use of their voice
+//   easy:  plenty of room to spare
 function effort(s,f,lo,hi){
-  if(s.rap)return s.tough?{n:3,level:'boss',why:'is fast, with a lot of words'}:{n:1.25,level:'mid',why:''};
-  const use=(s.hi-s.lo)/(hi-lo),why=[];let n=0;
-  if(f.over){n+=2;why.push(`goes ${f.over===1?'a note':'two notes'} past your range`)}
-  else if(use>=.9){n+=1.25;why.push('uses nearly every note you have')}
-  else if(use>=.75)n+=.5;
-  const top=f.top;if(!f.over)n+=[1.25,.75,.25][top]||0;
-  if(top<=1&&!f.over)why.push('goes right to the top of your range');
-  if(s.hi-s.lo>=19)n+=.5;
-  if(s.tough){n+=1.25;why.push('has big belts, long notes or fast runs')}
-  return {n,level:n>=3?'boss':n<=1?'easy':'mid',why:why.slice(0,2).join(' and ')};
+  if(s.rap)return s.tough?{level:'boss',use:.7,why:'Fast, with a lot of words.'}:{level:'mid',use:.7,why:''};
+  const use=(s.hi-s.lo)/(hi-lo),past=Math.max(0,-f.top);
+  if(past&&(s.tough||past>1))return {level:'boss',use,why:`Goes ${past>1?'two notes':'a note'} above your comfortable range${s.tough?', with big belts, long notes or fast runs':''}.`};
+  if(s.tough&&f.top===0)return {level:'boss',use,why:'The big belts, long notes or fast runs hit your very top note.'};
+  if(!f.shift&&!past&&use>=.6)return {level:'great',use,why:''};
+  return {level:!s.tough&&!f.over&&f.top>=2&&use<=.85?'easy':'mid',use,why:''};
+}
+// How well a song suits the voice, 0 to about 1: original key, and using a good share of the range without maxing it out.
+function suits(f,e,rap){
+  if(rap)return .5;  // rap fits anyone, so it shouldn't crowd out songs that fit this voice
+  return .5*Math.exp(-(((e.use-.8)/.22)**2))+(f.shift?0:.35)-(f.oct?.15:0)-.03*Math.abs(f.k)-.12*f.over+(f.top>=1&&f.top<=5?.15:0);
 }
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
   const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
   return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
 }
-if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,know};
+if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,know};
