@@ -45,6 +45,8 @@ For a song that splits three or more ways, add the parts to `TEAM`. Other songs 
 
 If a song isn't mainly in English, add it to `LANG`. Add songs to `THEMES` for theme nights; decades are automatic.
 
+`ANTHEMS` holds the songs kids go wild for, mixed into the picks for under-16s.
+
 Every song needs a length in `LENGTHS`, in seconds. Then, if they apply, add it to `PARTY` (fun and singable), `CALL` (the crowd answers back) and `DRAG` (long breaks or outros, or very repetitive).
 
 ## Song data

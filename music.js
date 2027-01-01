@@ -197,8 +197,10 @@ function anyone(s){
   return t;
 }
 // Songs from your teens stick hardest; singalong standards are known at any age.
-function know(s,born){
-  const a=s.year-born, peak=Math.exp(-(((a-16)/8)**2)/2);
-  return Math.max(peak*(.7+.15*s.fame),[.05,.3,.62][s.fame])+.1*peak;
+function know(s,born,now=new Date().getFullYear()){
+  const a=s.year-born,floor=[.05,.3,.62][s.fame];let peak=Math.exp(-(((a-16)/8)**2)/2);
+  // Under 19s haven't had those years yet: they know what's out now, and "everyone knows it" oldies much less.
+  if(now-born<=18){peak=Math.exp(-(((now-s.year)/6)**2)/2);return Math.max(peak*(.7+.15*s.fame),s.year<born?floor*.45:floor)+.1*peak}
+  return Math.max(peak*(.7+.15*s.fame),floor)+.1*peak;
 }
 if(typeof module!=='undefined')module.exports={name,midi,pitch,pitchLoud,Tracker,fit,effort,suits,pair,pairEffort,groupFit,cast,groupEffort,alike,anyone,know};

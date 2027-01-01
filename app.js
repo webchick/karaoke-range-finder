@@ -342,14 +342,22 @@ function mixUp(r){
     const i=left.findIndex(x=>n(y=>y.s.artist===x.s.artist)<2&&(!x.like||n(y=>y.like.by===x.like.by)<3));out.push(...left.splice(Math.max(0,i),1))}
   return out;
 }
+// Mostly kids singing? Then every page of 8 posters gets three kid anthems, unless they've picked something else.
+const young=()=>{const p=people();return p.filter(c=>now-c.born<=15).length*2>=p.length};
+function kidMix(pool,all){
+  if(!young()||S.theme||S.lang||S.genres.some(g=>g!==KIDS))return pool;
+  const wild=ANTHEMS.map(t=>all.find(x=>x.s.title===t)).filter(Boolean),rest=pool.filter(x=>!wild.includes(x)),out=[];
+  while(wild.length||rest.length)out.push((([0,3,6].includes(out.length%8)&&wild.length)||!rest.length?wild:rest).shift());
+  return out;
+}
 function deck(){
-  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=mixUp(easy.length?easy:g),picks=pool.slice(page*8,page*8+8);
+  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=kidMix(mixUp(easy.length?easy:g),g),picks=pool.slice(page*8,page*8+8);
   $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map((o,i)=>{const {s,f}=o;const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;
     const k=el('div','key',s.rap?'Mostly rapped':label(f));if(f.group)k.append(...(f.k?[el('small','',press(f))]:[]),...jobLines(o));else k.append(el('small','',f.a?press(f)+both(s,f):s.rap?'Any voice works. It’s all about the flow.':f.easy?'Start on any note that feels good.':how(f)));
-    if(s.call)k.append(el('small','',`Crowd: ${s.call}`));if(s.drag)k.append(el('small','',`Heads up: ${s.drag}.`));if(o.fans?.length)k.append(el('small','',fanTag(o.fans)+'.'));else if(o.like?.best>=.5)k.append(el('small','',because(o.like)));const a=link(s);a.textContent='Find the karaoke';
-    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year} · ${mins(s)}`),...(s.call?[el('span','x','★ Crowd joins in')]:[]),...(s.lang?[el('span','x',`In ${s.lang}`)]:[]),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,heart(s));return c}));
+    if(s.call)k.append(el('small','',`Crowd: ${s.call}`));if(s.drag&&!(young()&&ANTHEMS.includes(s.title)))k.append(el('small','',`Heads up: ${s.drag}.`));if(o.fans?.length)k.append(el('small','',fanTag(o.fans)+'.'));else if(o.like?.best>=.5)k.append(el('small','',because(o.like)));const a=link(s);a.textContent='Find the karaoke';
+    c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year} · ${mins(s)}`),...(s.call?[el('span','x','★ Crowd joins in')]:[]),...(young()&&ANTHEMS.includes(s.title)?[el('span','x','Kids go wild')]:[]),...(s.lang?[el('span','x',`In ${s.lang}`)]:[]),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
 function chips(){$('chips').replaceChildren(...[['you',S.group?'For your group':S.duo?'For you two':'For you'],...(S.group?[['parts','Split into parts']]:S.duo?[['parts','Real duets']]:[]),['crowd','Crowd-pleasers'],['star','★ Crowd joins in'],...(fits[0]?.f.easy?[]:[['orig','Original key']]),...(S.group?[]:[['easy','Easy wins']]),['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>{const x=DB.find(s=>s.id===i);return x&&!hidden(x)}).length||''}`]].map(([id,t])=>{

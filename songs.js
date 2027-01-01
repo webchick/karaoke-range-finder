@@ -434,12 +434,47 @@ const SONGS = [
 ["Tum Hi Ho","Arijit Singh",2013,"D#3","G4",0,"sc"],
 ["Tunak Tunak Tun","Daler Mehndi",1998,"D3","A4",0,"about"],
 ["Dragostea Din Tei","O-Zone",2003,"E3","B4",1,"about"],
-["Hava Nagila","Traditional",1918,"D3","E4",1,"about"]
+["Hava Nagila","Traditional",1918,"D3","E4",1,"about"],
+["Ordinary","Alex Warren",2025,"A2","A4",1,"about"],
+["That's So True","Gracie Abrams",2024,"D#3","C#5",1,"sc"],
+["I Love You, I'm Sorry","Gracie Abrams",2024,"F3","A#4",1,"sc"],
+["Too Sweet","Hozier",2024,"D3","A#4",1,"sc"],
+["Sailor Song","Gigi Perez",2024,"G#3","G#4",1,"about"],
+["Wildflower","Billie Eilish",2024,"F#3","B4",1,"sc"],
+["Lovely","Billie Eilish & Khalid",2018,"E3","B4",1,"sc"],
+["Ocean Eyes","Billie Eilish",2015,"E3","E5",1,"sc"],
+["What Was I Made For?","Billie Eilish",2023,"A3","E5",1,"sc"],
+["Dance the Night","Dua Lipa",2023,"G#3","B4",1,"sc"],
+["Houdini","Dua Lipa",2023,"A3","D5",1,"sc"],
+["Cupid","FIFTY FIFTY",2023,"G3","D#5",1,"sc"],
+["Abracadabra","Lady Gaga",2025,"A#3","F5",1,"sc"],
+["Deja Vu","Olivia Rodrigo",2021,"A3","E5",1,"about"],
+["Traitor","Olivia Rodrigo",2021,"A#3","D#5",1,"about"],
+["Night Changes","One Direction",2014,"G3","F4",1,"sc"],
+["What Makes You Beautiful","One Direction",2011,"E3","B4",2,"about"],
+["Stargazing","Myles Smith",2024,"B2","B4",1,"about"],
+["Golden Hour","JVKE",2022,"E3","B4",1,"about"],
+["Heather","Conan Gray",2020,"C3","C5",1,"sc"],
+["Ceilings","Lizzy McAlpine",2022,"E3","C#5",0,"sc"],
+["The Fate of Ophelia","Taylor Swift",2025,"E3","C5",1,"sc"],
+["Opalite","Taylor Swift",2025,"D3","D5",1,"about"],
+["Karma","Taylor Swift",2022,"D#3","C5",1,"sc"],
+["We Are Never Ever Getting Back Together","Taylor Swift",2012,"G3","D5",2,"sc"],
+["Enchanted","Taylor Swift",2010,"B3","D5",1,"sc"],
+["Cardigan","Taylor Swift",2020,"C4","F5",1,"sc"],
+["What It Sounds Like","HUNTR/X",2025,"C#4","B5",1,"sc"],
+["Your Idol","Saja Boys",2025,"B2","E5",1,"about"],
+["Popular","Kristin Chenoweth",2003,"A3","C5",2,"sc"],
+["Defying Gravity","Idina Menzel & Kristin Chenoweth",2003,"G#3","F5",2,"sc"]
 ];
 
 // Demanding for anyone, even when the notes fit: big belts, long held notes, fast runs or falsetto. A judgement call, edit freely.
 // This is only one ingredient: music.js works out how hard each song is for the person singing.
 const TOUGH = new Set([
+  "Abracadabra",
+  "What It Sounds Like",
+  "Your Idol",
+  "Defying Gravity",
 "Hijo de la Luna",
 "Zitti e buoni",
 "Evidências",
@@ -516,6 +551,13 @@ const TOUGH = new Set([
 // Genres. A song can be in more than one.
 const GENRES = {
 "Kids and family": [
+  "What Was I Made For?",
+  "What It Sounds Like",
+  "Popular",
+  "Defying Gravity",
+  "What Makes You Beautiful",
+  "Opalite",
+  "The Fate of Ophelia",
   "How Far I'll Go",
   "You're Welcome",
   "We Don't Talk About Bruno",
@@ -600,6 +642,30 @@ const GENRES = {
   "Africa",
   "Just the Way You Are"],
 "Pop": [
+  "Cardigan",
+  "Enchanted",
+  "We Are Never Ever Getting Back Together",
+  "Karma",
+  "Opalite",
+  "The Fate of Ophelia",
+  "Heather",
+  "Golden Hour",
+  "Stargazing",
+  "What Makes You Beautiful",
+  "Night Changes",
+  "Traitor",
+  "Deja Vu",
+  "Abracadabra",
+  "Cupid",
+  "Houdini",
+  "Dance the Night",
+  "What Was I Made For?",
+  "Ocean Eyes",
+  "Lovely",
+  "Wildflower",
+  "I Love You, I'm Sorry",
+  "That's So True",
+  "Ordinary",
   "Dragostea Din Tei",
   "Tum Hi Ho",
   "Plastic Love",
@@ -800,6 +866,7 @@ const GENRES = {
   "Butter"
 ],
 "Rock": [
+  "Too Sweet",
   "Gurenge",
   "Zitti e buoni",
   "Du hast",
@@ -875,6 +942,15 @@ const GENRES = {
   "Walk This Way"
 ],
 "Alt and indie": [
+  "Ceilings",
+  "Heather",
+  "Ocean Eyes",
+  "Lovely",
+  "Wildflower",
+  "Sailor Song",
+  "Too Sweet",
+  "I Love You, I'm Sorry",
+  "That's So True",
   "It's the End of the World as We Know It",
   "Dog Days Are Over",
   "Burning Down the House",
@@ -1004,6 +1080,9 @@ const GENRES = {
   "Thank U, Next"
 ],
 "Disco and dance": [
+  "Abracadabra",
+  "Houdini",
+  "Dance the Night",
   "Dragostea Din Tei",
   "Tunak Tunak Tun",
   "Plastic Love",
@@ -1182,6 +1261,10 @@ const GENRES = {
   "Bodak Yellow"
 ],
 "Folk and acoustic": [
+  "Cardigan",
+  "Ceilings",
+  "Stargazing",
+  "Sailor Song",
   "Hava Nagila",
   "Bella ciao",
   "Je veux",
@@ -1234,6 +1317,12 @@ const GENRES = {
   "House of the Rising Sun"
 ],
 "Stage and screen": [
+  "Defying Gravity",
+  "Popular",
+  "Your Idol",
+  "What It Sounds Like",
+  "Dance the Night",
+  "What Was I Made For?",
   "Tum Hi Ho",
   "Gurenge",
   "A Cruel Angel's Thesis",
@@ -1318,6 +1407,9 @@ const GENRES = {
   "Señorita"
 ],
 "K-pop": [
+  "Your Idol",
+  "What It Sounds Like",
+  "Cupid",
   "Gee",
   "Ddu-Du Ddu-Du",
   "Takedown",
@@ -1333,6 +1425,7 @@ const GENRES = {
 
 // Strong language or very sexual lyrics in the original version. A judgement call, edit freely.
 const EXPLICIT = new Set([
+  "I Love You, I'm Sorry",
 "Zitti e buoni",
 "Fairytale of New York",
 "Creep","You Oughta Know","I Write Sins Not Tragedies","Bad Romance","Drivers License","Espresso","Vampire","Please Please Please","Stay","Thank U, Next","7 Rings",
@@ -1385,6 +1478,37 @@ const DUETS = {
 // The karaoke test. A crowd-pleaser is in PARTY, runs under about 4 minutes (4:15 at most, so Livin' on a Prayer survives) and isn't in DRAG.
 // Length in seconds, mostly the first one on the song's Wikipedia page. Karaoke versions can differ.
 const LENGTHS = {
+  "Ordinary": 186,
+  "That's So True": 166,
+  "I Love You, I'm Sorry": 157,
+  "Too Sweet": 251,
+  "Sailor Song": 211,
+  "Wildflower": 261,
+  "Lovely": 200,
+  "Ocean Eyes": 200,
+  "What Was I Made For?": 222,
+  "Dance the Night": 176,
+  "Houdini": 186,
+  "Cupid": 174,
+  "Abracadabra": 223,
+  "Deja Vu": 215,
+  "Traitor": 229,
+  "Night Changes": 227,
+  "What Makes You Beautiful": 198,
+  "Stargazing": 172,
+  "Golden Hour": 209,
+  "Heather": 198,
+  "Ceilings": 182,
+  "The Fate of Ophelia": 226,
+  "Opalite": 235,
+  "Karma": 204,
+  "We Are Never Ever Getting Back Together": 192,
+  "Enchanted": 352,
+  "Cardigan": 240,
+  "What It Sounds Like": 250,
+  "Your Idol": 191,
+  "Popular": 224,
+  "Defying Gravity": 356,
 "Despacito": 227,
 "La Bamba": 126,
 "Bamboléo": 205,
@@ -1819,6 +1943,20 @@ const LENGTHS = {
 };
 // Upbeat, fun, and the room sings along. A judgement call, edit freely.
 const PARTY = new Set([
+  "That's So True",
+  "Too Sweet",
+  "Dance the Night",
+  "Houdini",
+  "Cupid",
+  "Abracadabra",
+  "Deja Vu",
+  "What Makes You Beautiful",
+  "Stargazing",
+  "The Fate of Ophelia",
+  "Opalite",
+  "Karma",
+  "We Are Never Ever Getting Back Together",
+  "Popular",
 "Despacito",
 "La Bamba",
 "Bamboléo",
@@ -2036,6 +2174,10 @@ const PARTY = new Set([
 ]);
 // The crowd answers back, and what they shout.
 const CALL = {
+  "Abracadabra": "Abracadabra!",
+  "What Makes You Beautiful": "Na na na na na na!",
+  "We Are Never Ever Getting Back Together": "Like, ever!",
+  "Popular": "Pop-u-lar!",
 "Despacito": "Despacito!",
 "La Bamba": "Bamba, bamba!",
 "Bamboléo": "Bamboléo, bambolea!",
@@ -2296,6 +2438,11 @@ const LANG = {
 // Theme nights. Decades are worked out from each song's year, so they aren't listed here.
 const THEMES = {
 "Breakup songs": [
+  "We Are Never Ever Getting Back Together",
+  "Traitor",
+  "Deja Vu",
+  "That's So True",
+  "I Love You, I'm Sorry",
   "I Will Survive",
   "Since U Been Gone",
   "Rolling in the Deep",
@@ -2342,6 +2489,8 @@ const THEMES = {
   "Evidências"
 ],
 "Girl power": [
+  "Defying Gravity",
+  "Houdini",
   "Wannabe",
   "Man! I Feel Like a Woman!",
   "Respect",
@@ -2424,6 +2573,7 @@ const THEMES = {
   "Sarà perché ti amo"
 ],
 "Power ballads": [
+  "Defying Gravity",
   "Total Eclipse of the Heart",
   "I Will Always Love You",
   "My Heart Will Go On",
@@ -2487,6 +2637,10 @@ const THEMES = {
   "Sukiyaki (Ue o Muite Arukō)"
 ],
 "Boy bands and girl groups": [
+  "What Makes You Beautiful",
+  "Night Changes",
+  "Cupid",
+  "What It Sounds Like",
   "I Want It That Way",
   "Bye Bye Bye",
   "Wannabe",
@@ -2643,7 +2797,6 @@ const MATURE = new Set([
 "This Is How We Do It",
 "Fight for Your Right",
 "Walk This Way",
-"Ice Ice Baby",
 "One Dance",
 "Hotline Bling",
 "A Bar Song (Tipsy)",
@@ -2652,10 +2805,32 @@ const MATURE = new Set([
 "Pumped Up Kicks",
 "Semi-Charmed Life",
 "Rehab",
-"Hot to Go!",
 "Despacito",
 "Need You Now",
-"Teenage Dream",
 "Save a Horse (Ride a Cowboy)",
 "Shape of You"
 ]);
+
+// Songs that make a room full of kids go wild, best first. Under-16s get three on every page of picks.
+const ANTHEMS = [
+"Baby Shark",
+"We Don't Talk About Bruno",
+"Golden",
+"Let It Go",
+"Who Let the Dogs Out",
+"Soda Pop",
+"Hakuna Matata",
+"You're Welcome",
+"We Will Rock You",
+"Under the Sea",
+"How Far I'll Go",
+"Ghostbusters",
+"I'll Make a Man Out of You",
+"Macarena",
+"Everything Is Awesome",
+"Y.M.C.A.",
+"Popular",
+"Friend Like Me",
+"We're All in This Together",
+"Can't Stop the Feeling!"
+];
