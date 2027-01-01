@@ -283,8 +283,15 @@ function genres(){
     b.append(' ',el('small','',n));if(on)b.className='on';b.setAttribute('aria-pressed',on);return b}).filter(Boolean));
   $('genres').scrollLeft=at;
 }
+// When picks come from favourites, no artist gets more than 2 of a page's 8 posters and no favourite inspires more than 3.
+function mixUp(r){
+  if(!r.some(x=>x.like))return r;const left=[...r],out=[];
+  while(left.length){const pg=out.slice(out.length-out.length%8),n=f=>pg.filter(f).length;
+    const i=left.findIndex(x=>n(y=>y.s.artist===x.s.artist)<2&&(!x.like||n(y=>y.like.by===x.like.by)<3));out.push(...left.splice(Math.max(0,i),1))}
+  return out;
+}
 function deck(){
-  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=easy.length?easy:g,picks=pool.slice(page*8,page*8+8);
+  const g=inGenre().filter(x=>!x.mine),easy=g.filter(x=>x.e.level!=='boss'||people().some(c=>loved(c.favs).some(f=>f.tough))),pool=mixUp(easy.length?easy:g),picks=pool.slice(page*8,page*8+8);
   $('reroll').hidden=pool.length<=8;$('reroll').onclick=()=>{page=(page+1)*8<pool.length?page+1:0;deck();$('deck').scrollLeft=0};
   const C=[['#ffd21f','#2b0614'],['#ff9cc0','#2b0614'],['#1746d1','#fff'],['#fff','#b50d27'],['#2b0614','#ffd21f'],['#ff8a3c','#2b0614']];
   $('deck').replaceChildren(...picks.map((o,i)=>{const {s,f}=o;const c=el('article','card');c.style.cssText=`--c:${C[i%6][0]};--k:${C[i%6][1]}`;

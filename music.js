@@ -180,13 +180,13 @@ function groupEffort(s,f){
 }
 // How much a song is like one the singer already loves, 0 to about 1: style, era, artist, energy and how hard you have to sing.
 function alike(s,t){
-  if(s.artist&&t.artist){const who=a=>a.toLowerCase().split(/ & | ft\. | and /);if(who(s.artist).some(a=>who(t.artist).includes(a)))return 1}
+  let same=0;if(s.artist&&t.artist){const who=a=>a.toLowerCase().split(/ & | ft\. | and /);if(who(s.artist).some(a=>who(t.artist).includes(a)))same=.25}
   const g=x=>x.genres.filter(y=>y!=='Kids and family'),a=g(s),b=g(t),both=a.filter(x=>b.includes(x)).length,all=new Set([...a,...b]).size;
   const style=all?both/all:0,era=Math.exp(-(((s.year-t.year)/8)**2)/2);
   let r=.45*style+.25*era;
-  if(t.lo==null)return r/.7*.9;  // typed in by hand, so style and era are all there is to go on
+  if(t.lo==null)return Math.min(1,r/.7*.9+same);  // typed in by hand, so style and era are all there is to go on
   r+=.1*(!!s.tough===!!t.tough)+.1*(!!s.crowd===!!t.crowd)+.1*Math.exp(-(((s.hi-t.hi)/4)**2)/2);
-  return s.rap===t.rap?r:r*.6;
+  return Math.min(1,(s.rap===t.rap?r:r*.6)+same);
 }
 // Songs from your teens stick hardest; singalong standards are known at any age.
 function know(s,born){
