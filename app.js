@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i), KEY='karaoke-range', LO=36, HI=84, root=document.documentElement;
 const DB=SONGS.map(([title,artist,year,l,h,fame,src])=>({id:title+'|'+artist,title,artist,year,lo:midi(l),hi:midi(h),fame,src,rap:src==='rap',explicit:EXPLICIT.has(title),tough:TOUGH.has(title),genres:Object.keys(GENRES).filter(g=>GENRES[g].includes(title))}));
-const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null};
+const S={step:'year',born:1990,hi:null,lo:null,saved:[],genres:[],past:null,clean:false};
 const now=new Date().getFullYear(),Y0=1930,Y1=now-5;
 let pick=null,shown=12,tab='you',mic=null,mctx=null,run=0,piano=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -125,10 +125,11 @@ let fits=[];
 const inGenre=()=>fits.filter(x=>!S.genres.length||x.s.genres.some(g=>S.genres.includes(g)));
 function results(){
   const n=S.hi-S.lo;$('rng').textContent=`${name(S.lo)}–${name(S.hi)}`;$('len').textContent=`${(n/12).toFixed(1)} octaves, born ${S.born}`;
+  $('clean').setAttribute('aria-checked',!!S.clean);
   $('redo').replaceChildren(btn('Sing again',()=>go('hi')),' ',btn('Change year',()=>go('year')));
   // A noisy room can shrink a range, so offer the earlier one back. Swapping keeps both.
   const p=S.past;if(p&&(p.lo<=S.lo-3||p.hi>=S.hi+3))$('redo').append(' ',btn(`Use earlier ${name(p.lo)}–${name(p.hi)}`,()=>{S.past={hi:S.hi,lo:S.lo};S.hi=p.hi;S.lo=p.lo;go('done')}));
-  fits=DB.map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.02-x.e.n*.06-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
+  fits=DB.filter(s=>!S.clean||!s.explicit).map(s=>({s,f:fit(s,S.lo,S.hi)})).filter(x=>x.f).map(x=>({...x,e:effort(x.s,x.f,S.lo,S.hi)})).map(x=>({...x,score:know(x.s,S.born)-x.f.cost*.02-x.e.n*.06-(x.e.level==='boss'?.1:0)})).sort((a,b)=>b.score-a.score);
   S.genres=S.genres.filter(g=>fits.some(x=>x.s.genres.includes(g)));
   genres();deck();chips();list();
   const on=$('genres').querySelector('.on');if(on)$('genres').scrollLeft=on.offsetLeft-$('genres').offsetLeft-20;
@@ -151,7 +152,7 @@ function deck(){
     c.append(el('h3','',s.title),el('p','',`${s.artist}, ${s.year}`),...(s.explicit?[el('span','x','Explicit')]:[]),k,a,heart(s));return c}));
   $('deck').scrollLeft=0;$('top').hidden=$('deck').hidden=!fits.length;
 }
-function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easy wins'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.length||''}`]].map(([id,t])=>{
+function chips(){$('chips').replaceChildren(...[['you','For you'],['orig','Original key'],['easy','Easy wins'],['boss','Boss level'],['old','By year'],['set',`Setlist ${S.saved.filter(i=>!S.clean||!DB.find(s=>s.id===i)?.explicit).length||''}`]].map(([id,t])=>{
   const b=btn(t.trim(),()=>{tab=id;shown=12;chips();list()});if(id===tab)b.className='on';b.setAttribute('aria-pressed',id===tab);return b}))}
 function list(){
   const q=$('q').value.trim().toLowerCase();let r=tab==='set'?fits.slice():inGenre();
@@ -168,6 +169,7 @@ function list(){
   const a=el('a','','Singing Carrots');a.href='https://singingcarrots.com/';a.target='_blank';a.rel='noopener';
   $('src').replaceChildren(`${DB.filter(s=>s.src==='sc').length} of ${DB.filter(s=>!s.rap).length} sung songs’ ranges come from `,a,'. “About” means less certain, so try the chorus first.');
 }
+$('clean').onclick=()=>{S.clean=!S.clean;shown=12;save();results()};
 $('q').oninput=()=>{shown=12;list()};$('more').onclick=()=>{shown+=24;list()};
 
 const boot=d=>{let o=d?.step?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}

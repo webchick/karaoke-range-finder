@@ -70,6 +70,7 @@ li .k{display:inline-block;font-weight:800;font-size:14px;color:#b50d27}
 li em{font:800 13px/1 Figtree,sans-serif;background:var(--ink);color:var(--sun);padding:4px 9px;border-radius:99px;display:inline-block;white-space:nowrap}
 li em.x{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px}.card .x{align-self:flex-start;margin-top:10px;font:800 13px/1 Figtree,sans-serif;padding:5px 10px;border-radius:99px;box-shadow:inset 0 0 0 1.5px}
 li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-height:1.3;margin-top:2px}
+#clean{display:flex;align-items:center;gap:12px;background:none;padding:0;margin-top:10px}#clean i{width:52px;height:32px;border-radius:99px;background:#0004;padding:4px;transition:background .15s}#clean i::before{content:'';display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#clean[aria-checked=true] i{background:var(--sun)}#clean[aria-checked=true] i::before{transform:translateX(20px);background:var(--ink)}
 #more{display:block;margin:18px auto}#src{font-size:14px}#src a{color:inherit}
 @media(max-height:700px){#face{min-height:180px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -97,6 +98,7 @@ li em.easy{background:var(--sun);color:var(--ink)}li .why{display:block;line-hei
 <section id="done" hidden>
  <div id="me"><div><p>Your voice</p><div class="big" id="rng"></div><p id="len"></p></div><div id="redo"></div></div>
  <h2 id="gh">What’s your vibe?</h2><div id="genres" role="group" aria-labelledby="gh"></div>
+ <button id="clean" role="switch" aria-checked="false"><i></i>Hide explicit songs</button>
  <h2 id="top">Sing these tonight</h2><div id="deck" tabindex="0" aria-label="Top picks"></div>
  <h2 id="count"></h2><div id="chips"></div>
  <input id="q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists">
